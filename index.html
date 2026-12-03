@@ -78,7 +78,7 @@
     try {
       const r4 = await fetch('data/processo_venda.json', { cache: 'no-store' });
       const j4 = await r4.json();
-      store.processo_venda = { status: 'ok', data: j4.rows || j4 };
+      window.__pv = j4; store.processo_venda = { status: 'ok', data: j4.rows || j4 };
     } catch (e) { store.processo_venda = { status: 'error', data: [], message: String(e) }; }
     compute(); run();
   }
@@ -560,7 +560,7 @@
 
   <div class="fx-page" id="processo-venda" hidden>
     <style>
-      .pv-flow { display: grid; grid-template-columns: repeat(10, minmax(8.5rem, 1fr)); min-width: 88rem; }
+      .pv-flow { display: grid; grid-template-columns: repeat(5, minmax(11rem, 1fr)); min-width: 58rem; }
       .pv-wrap { overflow-x: auto; }
       .pv-step { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: 2px; padding: var(--cds-pad-sm); border-top: 3px solid var(--color-border-line); }
       .pv-step:hover, .pv-step:focus-visible { background: var(--color-panel); }
@@ -571,43 +571,49 @@
       .pv-step .t { font-weight: var(--cds-font-weight-medium); font-size: var(--cds-font-size-caption); }
       .pv-step .o { font-size: .72rem; color: var(--color-fg-muted); }
       .pv-step .c { font-variant-numeric: tabular-nums; font-size: var(--cds-font-size-caption); margin-top: 4px; }
-      .pv-dots { display: inline-grid; grid-template-columns: repeat(10, 8px); gap: 2px; vertical-align: middle; }
-      .pv-dots i { height: 8px; border-radius: 2px; background: var(--color-border-line); }
+      .pv-dots { display: inline-flex; gap: 5px; vertical-align: middle; }
+      .pv-dots span { display: inline-flex; gap: 2px; }
+      .pv-dots i { width: 7px; height: 8px; border-radius: 2px; background: var(--color-border-line); }
       .pv-dots i.d { background: #00b8a3; }
       .pv-dots i.c { background: var(--color-warn); }
+      .pv-dots i.x { background: transparent; border: 1px solid var(--color-border-line); }
       .pv-link { display: inline-block; font-weight: var(--cds-font-weight-medium); color: var(--color-fg); }
+      .pv-list { margin: 0; padding-left: 1.1rem; }
+      .pv-list li { margin: 2px 0; }
     </style>
-    <p class="fx-hint">Processo de venda (draft): da comunicação da venda ao registo em nome do cliente. As etapas são marcadas pela equipa na página de gestão do processo; este separador mostra a situação de cada viatura, atualizada todos os dias às 11h. <a class="pv-link" href="https://claude.ai/artifact/AuU9X32atdpPULGmZwwMCg" target="_blank" rel="noopener">Abrir a gestão do processo de venda ↗</a></p>
+    <p class="fx-hint">Processo de venda: Lista de Verificação da Liquidação Antecipada de Leasing (ICONIQ Fleet), 5 fases e 16 passos. A equipa assinala os passos e escreve os pontos de situação no repositório privado do processo, onde fica registado quem fez o quê; este separador mostra a situação de cada viatura, cruzada com a frota, e é atualizado todos os dias às 11h. Cliente e n.º de contrato ficam só no repositório privado. <a class="pv-link" id="pv-repo" href="https://github.com/RAFA180473/iconiq-processo-venda/issues" target="_blank" rel="noopener">Abrir os processos no GitHub ↗</a></p>
     <p class="fx-take dash-skeleton" id="pv-take" data-source="processo_venda">—</p>
     <section class="fx-kpis" id="pv-kpis" aria-label="Indicadores do processo de venda" data-source="processo_venda">
-      <div class="fx-kpi"><span class="lbl">Viaturas em processo</span><span class="val dash-skeleton" data-k="act">—</span><span class="sub" data-k="actSub">vendidas e ainda sem registo final</span></div>
-      <div class="fx-kpi"><span class="lbl">Paradas há 15 dias ou mais</span><span class="val dash-skeleton" data-k="stop">—</span><span class="sub">desde a última etapa concluída</span></div>
-      <div class="fx-kpi"><span class="lbl">À espera de documentos</span><span class="val dash-skeleton" data-k="docs">—</span><span class="sub">MUAs ou DUA (etapas 6 e 9)</span></div>
-      <div class="fx-kpi"><span class="lbl">Processos concluídos</span><span class="val dash-skeleton" data-k="conc">—</span><span class="sub">registo final feito</span></div>
+      <div class="fx-kpi"><span class="lbl">Viaturas em processo</span><span class="val dash-skeleton" data-k="act">—</span><span class="sub" data-k="actSub">vendidas e ainda por encerrar</span></div>
+      <div class="fx-kpi"><span class="lbl">Paradas há 15 dias ou mais</span><span class="val dash-skeleton" data-k="stop">—</span><span class="sub">desde o último passo concluído</span></div>
+      <div class="fx-kpi"><span class="lbl">Por cobrar</span><span class="val dash-skeleton" data-k="cobr">—</span><span class="sub">boa cobrança (1.5) por confirmar</span></div>
+      <div class="fx-kpi"><span class="lbl">Lote a fechar ou vencido</span><span class="val dash-skeleton" data-k="lote">—</span><span class="sub">cobradas, simulação por pedir, 2 dias ou menos</span></div>
+      <div class="fx-kpi"><span class="lbl">Processos concluídos</span><span class="val dash-skeleton" data-k="conc">—</span><span class="sub">viatura encerrada no mapa de frota</span></div>
     </section>
     <section class="fx-card" id="pv-fluxo">
-      <h2>Fluxo do processo</h2>
-      <p class="fx-note">Viaturas em cada etapa. Clique numa etapa para filtrar o quadro. Exceção: no registo direto em nome da AVEX ou do cliente, as etapas 8 e 9 não se aplicam.</p>
+      <h2>Fases do processo</h2>
+      <p class="fx-note">Viaturas em cada fase. Clique numa fase para filtrar o quadro. Gate obrigatório: as fases 2 a 5 só avançam depois de confirmada a boa cobrança (passo 1.5). O lote fecha 7 dias depois da 1.ª cobrança.</p>
       <div class="pv-wrap"><div class="pv-flow" id="pv-flow" data-source="processo_venda"></div></div>
     </section>
     <section class="fx-card" id="quadro-processo">
       <h2>Viaturas em processo de venda</h2>
-      <p class="fx-note" id="pv-filt">Ordenado pelos dias parada (desde a última etapa concluída).</p>
+      <p class="fx-note" id="pv-filt">Ordenado pelos dias parada (desde o último passo concluído).</p>
       <div class="fx-tablewrap" style="overflow-x:auto">
         <table class="fx-table" id="tb-pvenda" data-source="processo_venda" data-row-key="Plate">
           <thead><tr>
-            <th data-field="Plate"><button type="button">Matrícula</button></th>
-            <th data-field="Cliente"><button type="button">Cliente</button></th>
-            <th data-field="Modelo"><button type="button">Modelo</button></th>
-            <th data-field="DataVenda"><button type="button">Venda</button></th>
-            <th data-field="EtapasConcluidas"><button type="button">Progresso</button></th>
-            <th data-field="EtapaNome"><button type="button">Etapa atual</button></th>
-            <th class="num" data-field="DiasParada"><button type="button">Dias parada</button></th>
-            <th data-field="Via"><button type="button">Via de registo</button></th>
+            <th>Matrícula</th><th>Modelo</th><th>Locadora</th><th>Abertura</th><th>Progresso</th><th>Passo atual</th><th>Responsável</th><th>Lote</th><th class="num">Dias parada</th><th>WheelSys</th><th>Processo</th>
           </tr></thead>
           <tbody></tbody>
         </table>
       </div>
+    </section>
+    <section class="fx-card" id="pv-frota">
+      <h2>Ligação à frota</h2>
+      <p class="fx-note">Cruzamento diário dos processos com as viaturas faturadas e com a situação no WheelSys.</p>
+      <h3 style="margin:8px 0 4px">Vendas faturadas nos últimos 120 dias sem processo aberto</h3>
+      <ul class="pv-list" id="pv-sem"><li>—</li></ul>
+      <h3 style="margin:12px 0 4px">Processos abertos de viaturas que estão na frota ativa (disponíveis ou alugadas)</h3>
+      <ul class="pv-list" id="pv-ativas"><li>—</li></ul>
     </section>
   </div>
 
@@ -2080,49 +2086,65 @@
     }
 
     // ---------- Processo de venda ----------
-    const PV_STEPS = [['Comunicação da venda','Comercial → Sofia'],['Data de bloqueio e localização','Sofia com Joana/Marisa'],['Fatura proforma','Renato'],['Pagamento e entrega','Cliente · Frota'],['Antecipação ao banco','Financeiro'],['Pagamento ao banco e MUAs','Financeiro · Banco'],['Reconhecimento de assinaturas','Administrativo'],['1.º registo na Conservatória','Administrativo'],['DUA em nome da Iconiq','Conservatória'],['Registo final no cliente','Administrativo']];
+    const PV_FASES = [['Fecho comercial e cobrança','Passos 1.1 a 1.5'],['Consolidação semanal e simulação','Passos 2.1 a 2.3'],['Liquidação à financeira','Passos 3.1 a 3.3'],['Regularização documental e registo (DUA)','Passos 4.1 a 4.4'],['Encerramento','Passos 5.1 e 5.2']];
+    const PV_KEYS = [['1_1','1_2','1_3','1_4','1_5'],['2_1','2_2','2_3'],['3_1','3_2','3_3'],['4_1','4_2','4_3','4_4'],['5_1','5_2']];
+    const pvDate = (s) => (s ? String(s).slice(0, 10).split('-').reverse().join('/') : '');
     let pvSel = null;
     function drawProcesso() {
       const d = dash.data('processo_venda');
       const ok = d.status === 'ok';
       const rows = ok ? d.data : [];
+      const extra = window.__pv || {};
       const act = rows.filter((r) => !r.Concluido);
       const k = (key, v) => { const el = document.querySelector(`#pv-kpis [data-k="${key}"]`); if (el) { el.textContent = v; el.classList.toggle('dash-skeleton', !ok); } };
       k('act', ok ? String(act.length) : '—');
       k('stop', ok ? String(act.filter((r) => Number(r.DiasParada) >= 15).length) : '—');
-      k('docs', ok ? String(act.filter((r) => [6, 9].includes(Number(r.EtapaAtual))).length) : '—');
+      k('cobr', ok ? String(act.filter((r) => !r.DataCobranca).length) : '—');
+      k('lote', ok ? String(act.filter((r) => r.DiasLote != null && Number(r.DiasLote) <= 2).length) : '—');
       k('conc', ok ? String(rows.length - act.length) : '—');
       const take = document.getElementById('pv-take');
       take.classList.toggle('dash-skeleton', !ok);
       if (ok) {
-        const counts = Array(11).fill(0); act.forEach((r) => { counts[Number(r.EtapaAtual)]++; });
+        const counts = Array(6).fill(0); act.forEach((r) => { counts[Number(r.EtapaAtual)]++; });
         const top = counts.reduce((b, n, i) => (n > counts[b] ? i : b), 1);
-        take.textContent = act.length ? `${act.length} viaturas vendidas ainda sem registo final; a etapa com mais viaturas é a ${top} (${PV_STEPS[top - 1][0].toLowerCase()}), com ${counts[top]}.` : 'Nenhuma viatura em processo de venda.';
+        take.textContent = act.length ? `${act.length} viaturas em processo de venda; a fase com mais viaturas é a ${top} (${PV_FASES[top - 1][0].toLowerCase()}), com ${counts[top]}.` : 'Nenhuma viatura em processo de venda.';
       } else take.textContent = '—';
       const flow = document.getElementById('pv-flow'); flow.replaceChildren();
-      PV_STEPS.forEach(([t, o], i) => {
+      PV_FASES.forEach(([t, o], i) => {
         const n = i + 1, c = act.filter((r) => Number(r.EtapaAtual) === n).length;
         const b = document.createElement('button'); b.type = 'button'; b.className = 'pv-step' + (c ? ' on' : '') + (pvSel === n ? ' sel' : ''); b.id = 'pv-etapa-' + n;
-        b.append(mk('span', 'n', String(n)), mk('span', 't', t), mk('span', 'o', o), mk('span', 'c', ok ? `${c} ${c === 1 ? 'viatura' : 'viaturas'}` : '—'));
+        b.setAttribute('aria-pressed', String(pvSel === n));
+        b.append(mk('span', 'n', 'Fase ' + n), mk('span', 't', t), mk('span', 'o', o), mk('span', 'c', ok ? `${c} ${c === 1 ? 'viatura' : 'viaturas'}` : '—'));
         b.addEventListener('click', () => { pvSel = pvSel === n ? null : n; drawProcesso(); });
         flow.appendChild(b);
       });
-      document.getElementById('pv-filt').textContent = pvSel ? `Só a etapa ${pvSel} (${PV_STEPS[pvSel - 1][0]}). Clique de novo na etapa para ver todas.` : 'Ordenado pelos dias parada (desde a última etapa concluída).';
+      document.getElementById('pv-filt').textContent = pvSel ? `Só a fase ${pvSel} (${PV_FASES[pvSel - 1][0]}). Clique de novo na fase para ver todas.` : 'Ordenado pelos dias parada (desde o último passo concluído).';
       const tb = document.querySelector('#tb-pvenda tbody'); tb.replaceChildren();
-      const list = (pvSel ? act.filter((r) => Number(r.EtapaAtual) === pvSel) : rows).slice().sort((a, b) => (a.Concluido - b.Concluido) || ((Number(b.DiasParada) || -1) - (Number(a.DiasParada) || -1)));
+      const dias = (r) => (r.DiasParada == null ? -1 : Number(r.DiasParada));
+      const list = (pvSel ? act.filter((r) => Number(r.EtapaAtual) === pvSel) : rows).slice().sort((a, b) => (a.Concluido - b.Concluido) || (dias(b) - dias(a)));
       list.forEach((r) => {
         const tr = document.createElement('tr'); tr.dataset.key = r.Plate;
-        [r.Plate, r.Cliente || '', r.Modelo || '', r.DataVenda ? r.DataVenda.split('-').reverse().join('/') : ''].forEach((x) => tr.appendChild(tdOf(x)));
+        [r.Plate, r.Modelo || '', r.Locadora || '', pvDate(r.DataVenda)].forEach((x) => tr.appendChild(tdOf(x)));
         const tdP = document.createElement('td'); const dots = mk('span', 'pv-dots');
-        for (let i = 1; i <= 10; i++) { const v = r['E' + i]; dots.appendChild(mk('i', v && v !== 'N/A' ? 'd' : (Number(r.EtapaAtual) === i ? 'c' : ''))); }
-        tdP.appendChild(dots); tdP.title = `${r.EtapasConcluidas} de 10 etapas concluídas ou não aplicáveis`; tr.appendChild(tdP);
-        tr.appendChild(tdOf(r.EtapaNome || ''));
-        const dp = r.DiasParada == null ? '' : String(r.DiasParada);
+        PV_KEYS.forEach((ks) => { const g = mk('span'); ks.forEach((key) => { const v = r['P' + key]; g.appendChild(mk('i', v === 'N/A' ? 'x' : v ? 'd' : (r.PassoAtual === key.replace('_', '.') ? 'c' : ''))); }); dots.appendChild(g); });
+        tdP.appendChild(dots); tdP.title = `${r.EtapasConcluidas} de 16 passos concluídos ou não aplicáveis`; tr.appendChild(tdP);
+        const nm = r.EtapaNome || ''; const tdN = tdOf(nm.length > 44 ? nm.slice(0, 42) + '…' : nm); tdN.title = nm; tr.appendChild(tdN); tr.appendChild(tdOf(r.Responsavel || ''));
+        const tdL = document.createElement('td');
+        if (r.DiasLote != null) { const n = Number(r.DiasLote); tdL.appendChild(mk('span', `fx-ctl ${n < 0 ? 'bad' : n <= 2 ? 'warn' : 'ok'}`, n < 0 ? `vencido há ${-n} d` : n === 0 ? 'fecha hoje' : `faltam ${n} d`)); }
+        else if (!r.Concluido && !r.DataCobranca) tdL.appendChild(mk('span', 'fx-ctl', 'por cobrar'));
+        tr.appendChild(tdL);
         const tdD = document.createElement('td'); tdD.className = 'num';
-        if (dp) tdD.appendChild(mk('span', `fx-ctl ${Number(dp) >= 15 ? 'bad' : Number(dp) >= 7 ? 'warn' : 'ok'}`, dp)); tr.appendChild(tdD);
-        tr.appendChild(tdOf(r.Via || ''));
+        if (r.DiasParada != null) tdD.appendChild(mk('span', `fx-ctl ${dias(r) >= 15 ? 'bad' : dias(r) >= 7 ? 'warn' : 'ok'}`, String(r.DiasParada))); tr.appendChild(tdD);
+        const ativa = /^(Available|Rented)/.test(r.SituacaoWheelSys || '');
+        const tdW = document.createElement('td'); if (r.SituacaoWheelSys) tdW.appendChild(mk('span', 'fx-ctl' + (ativa && !r.Concluido ? ' warn' : ''), r.SituacaoWheelSys + (r.LocalizacaoWheelSys ? ' · ' + r.LocalizacaoWheelSys : ''))); tr.appendChild(tdW);
+        const tdI = document.createElement('td');
+        if (/^https:\/\/github\.com\//.test(r.IssueUrl || '')) { const a = mk('a', 'pv-link', `#${r.Issue}${r.Comentarios ? ' · ' + r.Comentarios + ' com.' : ''} ↗`); a.href = r.IssueUrl; a.target = '_blank'; a.rel = 'noopener'; tdI.appendChild(a); }
+        tr.appendChild(tdI);
         tb.appendChild(tr);
       });
+      const fill = (id, items, empty) => { const ul = document.getElementById(id); ul.replaceChildren(); if (!items.length) ul.appendChild(mk('li', null, empty)); items.forEach((t) => ul.appendChild(mk('li', null, t))); };
+      fill('pv-sem', (extra.semProcesso || []).map((s) => `${s.Plate} · ${s.Modelo || ''} · faturada a ${pvDate(s.DataVenda)}${s.Locadora ? ' · ' + s.Locadora : ''}`), ok ? 'Nenhuma: todas as vendas recentes têm processo aberto.' : '—');
+      fill('pv-ativas', rows.filter((r) => (extra.naFrotaAtiva || []).includes(r.Plate)).map((r) => `${r.Plate} · ${r.Modelo || ''} · ${r.SituacaoWheelSys}${r.LocalizacaoWheelSys ? ' em ' + r.LocalizacaoWheelSys : ''} — confirmar se a venda se mantém`), ok ? 'Nenhum.' : '—');
     }
     let redraw = () => {};
     dash.onData(() => redraw());

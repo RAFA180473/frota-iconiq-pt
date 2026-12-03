@@ -19,3 +19,9 @@ Versão pública do dashboard de controlo Targa, Fidelidade e WheelSys: https://
 
 - `controlo/index.html` — a página (abre `controlo/data.json`).
 - `controlo/data.json` — dados sem nomes de clientes, números de contrato, posições GPS nem sinistros.
+
+## Processo de venda (separador "Processo de venda")
+
+- `data/processo_venda.json` — situação de cada processo de venda (5 fases, 16 passos da Lista de Verificação da Liquidação Antecipada de Leasing), gerada todos os dias a partir dos issues do repositório privado `iconiq-processo-venda` e cruzada com `frota_base.json`, `wheelsys_latest.csv` e `vendidas.json`. Sem nome de cliente nem n.º de contrato.
+- Geração: `gh api "repos/RAFA180473/iconiq-processo-venda/issues?state=all&per_page=100" --paginate > issues.json` e depois `python3 -I <iconiq-processo-venda>/scripts/sync_processo.py issues.json data data/processo_venda.json`.
+- A equipa escreve nos issues (um por viatura); este dashboard só lê.
