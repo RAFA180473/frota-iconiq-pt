@@ -300,6 +300,7 @@
     <button type="button" role="tab" id="tabbtn-manut" data-tab="manut" aria-selected="false">Manutenções</button>
     <button type="button" role="tab" id="tabbtn-vendidas" data-tab="vendidas" aria-selected="false">SALES</button>
     <button type="button" role="tab" id="tabbtn-processo" data-tab="processo" aria-selected="false">Processo de venda</button>
+    <button type="button" role="tab" id="tabbtn-consig" data-tab="consig" aria-selected="false">Consignação</button>
   </nav>
 
   <div class="fx-page" id="fleet-to-sell">
@@ -615,6 +616,58 @@
       <h3 style="margin:12px 0 4px">Processos abertos de viaturas que estão na frota ativa (disponíveis ou alugadas)</h3>
       <ul class="pv-list" id="pv-ativas"><li>—</li></ul>
     </section>
+  </div>
+
+  <div class="fx-page" id="consignacao" hidden>
+    <p class="fx-hint">Consignação: viaturas que saíram do WheelSys (Vehicle List) entre 01/12 e 04/12/2026 e que não têm fatura de venda. Estão a ser validadas pelo Financeiro (Renato Santos): em processo de venda, à consignação ou congeladas. As viaturas Buy-back (rent back) ficam de fora. Valores SEM IVA, da folha do ficheiro master OpMargin.</p>
+    <section class="fx-kpis" id="cg-kpis" aria-label="Indicadores da consignação">
+      <div class="fx-kpi"><span class="lbl">Viaturas</span><span class="val" data-k="n">—</span><span class="sub">saídas do WheelSys sem fatura</span></div>
+      <div class="fx-kpi"><span class="lbl">Valor de venda SEM IVA</span><span class="val" data-k="v">—</span><span class="sub">soma do ficheiro master</span></div>
+      <div class="fx-kpi"><span class="lbl">Por validar</span><span class="val" data-k="pv">—</span><span class="sub">a aguardar o Financeiro</span></div>
+      <div class="fx-kpi"><span class="lbl">Em processo de venda</span><span class="val" data-k="ev">—</span><span class="sub">confirmadas</span></div>
+      <div class="fx-kpi"><span class="lbl">Consignação / congeladas</span><span class="val" data-k="cc">—</span><span class="sub">confirmadas</span></div>
+    </section>
+    <section class="fx-card">
+      <h2>Viaturas por locadora</h2>
+      <div class="fx-tablewrap"><table class="fx-table" id="tb-cg-loc"><thead><tr><th>Locadora</th><th class="num">Viaturas</th><th class="num">Valor SEM IVA</th></tr></thead><tbody></tbody></table></div>
+    </section>
+    <section class="fx-card">
+      <h2>Viaturas</h2>
+      <p class="fx-note"><input type="search" id="cg-q" placeholder="Procurar matrícula, modelo ou locadora" style="font:inherit;padding:4px 8px;min-width:18rem"> <span id="cg-cnt"></span></p>
+      <div class="fx-tablewrap" style="overflow-x:auto">
+        <table class="fx-table" id="tb-cg">
+          <thead><tr><th>Matrícula</th><th>Marca</th><th>Modelo</th><th>Locadora</th><th>Última situação no WheelSys</th><th>Localização</th><th class="num">Km</th><th class="num">Venda SEM IVA</th><th>Validação</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="fx-note" id="cg-bb"></p>
+    </section>
+    <script>
+    (function () {
+      const E = (v) => v == null ? '' : new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(v);
+      const N = (v) => v == null ? '' : new Intl.NumberFormat('pt-PT').format(v);
+      const X = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      let rows = [];
+      const draw = () => {
+        const q = (document.getElementById('cg-q').value || '').toLowerCase();
+        const f = rows.filter((r) => !q || [r.Plate, r.Make, r.Model, r.Locadora].join(' ').toLowerCase().includes(q));
+        document.querySelector('#tb-cg tbody').innerHTML = f.map((r) => `<tr><td>${X(r.Plate)}</td><td>${X(r.Make)}</td><td>${X(r.Model)}</td><td>${X(r.Locadora)}</td><td>${X(r.SituacaoWheelSys)}</td><td>${X(r.Localizacao)}</td><td class="num">${N(r.Km)}</td><td class="num">${E(r.PrecoSemIVA)}</td><td>${X(r.Validacao)}</td></tr>`).join('');
+        document.getElementById('cg-cnt').textContent = `${N(f.length)} viaturas`;
+      };
+      fetch('data/consignacao.json', { cache: 'no-store' }).then((r) => r.json()).then((j) => {
+        rows = j.rows || [];
+        const k = (n, v) => { document.querySelector(`#cg-kpis [data-k="${n}"]`).textContent = v; };
+        const cnt = (re) => rows.filter((r) => re.test(r.Validacao || '')).length;
+        k('n', N(rows.length)); k('v', E(rows.reduce((a, r) => a + (r.PrecoSemIVA || 0), 0)));
+        k('pv', N(cnt(/^Por validar/))); k('ev', N(cnt(/venda/i))); k('cc', N(cnt(/consigna|congelad/i)));
+        const by = {}; rows.forEach((r) => { const b = by[r.Locadora || '—'] ||= { n: 0, v: 0 }; b.n++; b.v += r.PrecoSemIVA || 0; });
+        document.querySelector('#tb-cg-loc tbody').innerHTML = Object.entries(by).sort((a, b) => b[1].n - a[1].n).map(([l, b]) => `<tr><td>${X(l)}</td><td class="num">${N(b.n)}</td><td class="num">${E(b.v)}</td></tr>`).join('');
+        if ((j.buyBackExcluidas || []).length) document.getElementById('cg-bb').textContent = `Excluídas por serem Buy-back: ${j.buyBackExcluidas.join(', ')}.`;
+        draw();
+      }).catch(() => { document.querySelector('#cg-kpis [data-k="n"]').textContent = 'sem dados'; });
+      document.addEventListener('input', (e) => { if (e.target && e.target.id === 'cg-q') draw(); });
+    })();
+    </script>
   </div>
 
   <div class="fx-page" id="nrt" hidden>
@@ -1875,12 +1928,12 @@
 
     // Tabs
     let tab = 'fleet';
-    const PAGES = { fleet: 'fleet-to-sell', vender: 'por-vender', frota: 'frota-ativa', nrt: 'nrt', manut: 'manutencoes', vendidas: 'vendidas', processo: 'processo-venda' };
+    const PAGES = { fleet: 'fleet-to-sell', vender: 'por-vender', frota: 'frota-ativa', nrt: 'nrt', manut: 'manutencoes', vendidas: 'vendidas', processo: 'processo-venda', consig: 'consignacao' };
     const showTab = (t, link) => {
       tab = t;
       document.querySelectorAll('.fx-tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
       Object.entries(PAGES).forEach(([k, id]) => { document.getElementById(id).hidden = k !== t; });
-      seg.hidden = t === 'fleet' || t === 'vendidas' || t === 'processo';
+      seg.hidden = t === 'fleet' || t === 'vendidas' || t === 'processo' || t === 'consig';
       if (link) dash.setLink(PAGES[t]);
       redraw();
     };
@@ -2161,6 +2214,7 @@
       if (tab === 'nrt') { drawNrt(); return; }
       if (tab === 'manut') { drawManut(); return; }
       if (tab === 'processo') { drawProcesso(); return; }
+      if (tab === 'consig') return;
       if (tab === 'vendidas') {
         const v = dash.data('vendidas');
         if (v.status === 'ok' && v.data !== vendData) { vendData = v.data; vend.setRows(v.data); }
@@ -2168,7 +2222,7 @@
       }
       drawFrota();
     };
-    if (location.hash === '#frota-ativa') showTab('frota', false); else if (location.hash === '#nrt') showTab('nrt', false); else if (location.hash === '#manutencoes') showTab('manut', false); else if (location.hash === '#vendidas') showTab('vendidas', false); else if (location.hash === '#processo-venda') showTab('processo', false); else redraw();
+    if (location.hash === '#frota-ativa') showTab('frota', false); else if (location.hash === '#nrt') showTab('nrt', false); else if (location.hash === '#manutencoes') showTab('manut', false); else if (location.hash === '#vendidas') showTab('vendidas', false); else if (location.hash === '#processo-venda') showTab('processo', false); else if (location.hash === '#consignacao') showTab('consig', false); else redraw();
   })();
 </script>
 
