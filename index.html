@@ -561,93 +561,130 @@
 
   <div class="fx-page" id="processo-venda" hidden>
     <style>
-      .pv-flow { display: grid; grid-template-columns: repeat(5, minmax(11rem, 1fr)); min-width: 58rem; }
-      .pv-wrap { overflow-x: auto; }
-      .pv-step { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: 2px; padding: var(--cds-pad-sm); border-top: 3px solid var(--color-border-line); }
-      .pv-step:hover, .pv-step:focus-visible { background: var(--color-panel); }
-      .pv-step:focus-visible { outline: 2px solid var(--color-fg); }
-      .pv-step.on { border-top-color: #00f2d7; }
-      .pv-step.sel { background: rgba(0,242,215,.10); }
-      .pv-step .n { font-family: var(--font-anthropic-serif); font-size: 1.4rem; line-height: 1; }
-      .pv-step .t { font-weight: var(--cds-font-weight-medium); font-size: var(--cds-font-size-caption); }
-      .pv-step .o { font-size: .72rem; color: var(--color-fg-muted); }
-      .pv-step .c { font-variant-numeric: tabular-nums; font-size: var(--cds-font-size-caption); margin-top: 4px; }
-      .pv-dots { display: inline-flex; gap: 5px; vertical-align: middle; }
-      .pv-dots span { display: inline-flex; gap: 2px; }
-      .pv-dots i { width: 7px; height: 8px; border-radius: 2px; background: var(--color-border-line); }
-      .pv-dots i.d { background: #00b8a3; }
-      .pv-dots i.c { background: var(--color-warn); }
-      .pv-dots i.x { background: transparent; border: 1px solid var(--color-border-line); }
-      .pv-link { display: inline-block; font-weight: var(--cds-font-weight-medium); color: var(--color-fg); }
-      .pv-list { margin: 0; padding-left: 1.1rem; }
-      .pv-list li { margin: 2px 0; }
-      .pv-flag { border: 2px solid var(--color-bad); border-left-width: 6px; }
-      .pv-flag h2 { color: var(--color-bad); }
-      .pv-flag .pv-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: var(--cds-pad-sm, 12px); }
-      .pv-flag h3 { margin: 6px 0 4px; font-size: var(--cds-font-size-caption); text-transform: uppercase; letter-spacing: .04em; }
-      .pv-flag .r h3 { color: var(--color-bad); }
-      .pv-flag .a h3 { color: var(--color-warn); }
-      .pv-flag li b { font-variant-numeric: tabular-nums; }
-      .pv-flag details summary { cursor: pointer; margin: 2px 0; }
-      .pv-badge { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 999px; font-size: .7rem; color: #fff; background: var(--color-bad); }
-      .pv-badge.a { background: var(--color-warn); }
-      #pv-kpis .fx-kpi { cursor: pointer; font: inherit; color: inherit; text-align: left; }
+      .pv-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+      .pv-bar .acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+      .pv-btn { font: inherit; font-size: var(--cds-font-size-caption); padding: 6px 12px; border-radius: 999px; border: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg); cursor: pointer; }
+      .pv-btn:hover { border-color: var(--icq-green, #00f2d7); }
+      .pv-btn.pri { background: var(--icq-green, #00f2d7); color: var(--icq-navy-950, #031a2b); border-color: transparent; font-weight: 600; }
+      .pv-btn.bad { color: var(--color-bad); border-color: currentColor; }
+      .pv-in { font: inherit; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--color-border-line); background: var(--color-bg); color: var(--color-fg); min-width: 0; }
+      #pv-q { width: 15rem; }
+      .pv-who { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+      #pv-kpis { grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); }
+      #pv-kpis .fx-kpi { cursor: pointer; font: inherit; color: inherit; text-align: left; padding: 10px 14px; }
       #pv-kpis .fx-kpi:hover { border-color: var(--icq-green, #00f2d7); }
       #pv-kpis .fx-kpi[aria-pressed="true"] { outline: 2px solid var(--icq-green, #00f2d7); background: rgba(0,242,215,.08); }
+      #pv-kpis .fx-kpi.rf { border-color: var(--color-bad); }
       #pv-kpis .fx-kpi.rf .val { color: var(--color-bad); }
       #pv-kpis .fx-kpi.an .val { color: var(--color-warn); }
-      .pv-flag .fts-bar .t { white-space: normal; }
-      .pv-flagbars { margin-top: 6px; }
+      .pv-mot { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+      .pv-mot button { font: inherit; font-size: var(--cds-font-size-caption); padding: 3px 10px; border-radius: 999px; cursor: pointer; background: none; border: 1px solid currentColor; }
+      .pv-mot button.r { color: var(--color-bad); } .pv-mot button.a { color: var(--color-warn); }
+      .pv-mot button[aria-pressed="true"] { color: var(--icq-navy-950, #031a2b); background: var(--icq-green, #00f2d7); border-color: transparent; }
+      .pv-flow { display: grid; grid-template-columns: repeat(5, minmax(8rem, 1fr)); gap: 6px; }
+      .pv-step { all: unset; box-sizing: border-box; cursor: pointer; display: flex; justify-content: space-between; align-items: baseline; gap: 6px; padding: 8px 10px; border-radius: 8px; border-top: 3px solid var(--color-border-line); background: var(--color-panel); }
+      .pv-step:hover, .pv-step:focus-visible { outline: 1px solid var(--icq-green, #00f2d7); }
+      .pv-step.on { border-top-color: #00f2d7; }
+      .pv-step.sel { background: rgba(0,242,215,.12); }
+      .pv-step .t { font-size: var(--cds-font-size-caption); }
+      .pv-step .c { font-family: var(--font-anthropic-serif); font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+      .pv-dots { display: inline-flex; gap: 4px; vertical-align: middle; }
+      .pv-dots span { display: inline-flex; gap: 2px; }
+      .pv-dots i { width: 6px; height: 8px; border-radius: 2px; background: var(--color-border-line); }
+      .pv-dots i.d { background: #00b8a3; } .pv-dots i.c { background: var(--color-warn); } .pv-dots i.x { background: transparent; border: 1px solid var(--color-border-line); }
+      .pv-badge { display: inline-block; margin-left: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--color-bad); vertical-align: middle; }
+      .pv-badge.a { background: var(--color-warn); }
+      #tb-pvenda tbody tr { cursor: pointer; }
+      #tb-pvenda tbody tr:hover td { background: rgba(0,242,215,.06); }
+      .pv-list { margin: 0; padding-left: 1.1rem; } .pv-list li { margin: 2px 0; }
+      .pv-link { font-weight: var(--cds-font-weight-medium); color: var(--color-fg); }
+      dialog.pv-dlg { margin: 0 0 0 auto; height: 100dvh; max-height: 100dvh; width: min(46rem, 100vw); max-width: 100vw; border: 0; padding: 0; background: var(--color-bg, #031a2b); color: var(--color-fg); box-shadow: -8px 0 30px rgba(0,0,0,.4); }
+      dialog.pv-dlg.sm { margin: auto; height: auto; max-height: 90dvh; width: min(32rem, 95vw); border-radius: 12px; }
+      dialog.pv-dlg::backdrop { background: rgba(0,0,0,.45); }
+      .pv-dlg form { display: flex; flex-direction: column; height: 100%; }
+      .pv-dlg header, .pv-dlg footer { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 12px 18px; border-bottom: 1px solid var(--color-border-line); }
+      .pv-dlg footer { border-bottom: 0; border-top: 1px solid var(--color-border-line); margin-top: auto; }
+      .pv-dlg h2 { margin: 0; font-size: 1.1rem; }
+      .pv-dlg textarea { box-sizing: border-box; }
+      #tb-pvenda th.num { padding-right: 16px; }
+      .pv-dlg .body { padding: 12px 18px; overflow: auto; display: flex; flex-direction: column; gap: 14px; }
+      .pv-dlg h3 { margin: 0 0 6px; font-size: var(--cds-font-size-caption); text-transform: uppercase; letter-spacing: .04em; color: var(--color-fg-muted); }
+      .pv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 8px 12px; }
+      .pv-grid label { display: flex; flex-direction: column; gap: 3px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+      .pv-ps { display: grid; grid-template-columns: auto 1fr auto auto; gap: 4px 10px; align-items: center; font-size: var(--cds-font-size-caption); }
+      .pv-ps .k { font-weight: 600; } .pv-ps .r { color: var(--color-fg-muted); font-size: .72rem; }
+      .pv-ps input[type="date"] { padding: 3px 6px; }
+      .pv-ps .lock { opacity: .45; }
+      .pv-ph { grid-column: 1 / -1; margin-top: 6px; font-weight: 600; font-size: var(--cds-font-size-caption); color: var(--icq-green, #00f2d7); }
+      .pv-msg { font-size: var(--cds-font-size-caption); } .pv-msg.err { color: var(--color-bad); } .pv-msg.ok { color: var(--color-ok); }
+      .pv-com { border-left: 3px solid var(--color-border-line); padding: 4px 10px; font-size: var(--cds-font-size-caption); white-space: pre-wrap; }
+      .pv-com b { color: var(--color-fg); }
+      .pv-flags { display: flex; flex-wrap: wrap; gap: 6px; } .pv-flags span { font-size: .72rem; padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor; }
     </style>
-    <p class="fx-hint">Processo de venda: Lista de Verificação da Liquidação Antecipada de Leasing (ICONIQ Fleet), 5 fases e 16 passos. A equipa assinala os passos e escreve os pontos de situação no repositório privado do processo, onde fica registado quem fez o quê; este separador mostra a situação de cada viatura, cruzada com a frota, e é atualizado todos os dias às 11h. Cliente e n.º de contrato ficam só no repositório privado. <a class="pv-link" id="pv-repo" href="https://github.com/RAFA180473/iconiq-processo-venda/issues" target="_blank" rel="noopener">Abrir os processos no GitHub ↗</a></p>
-    <p class="fx-take dash-skeleton" id="pv-take" data-source="processo_venda">—</p>
-    <section class="fx-card pv-flag" id="pv-redflag" aria-label="Red flag e em análise" data-source="processo_venda">
-      <h2>⚑ Red flag / Em análise</h2>
-      <p class="fx-note">Red flag: o processo não pode avançar sem resolver o ponto (cliente por indicar, viatura vendida mas ainda ativa no WheelSys, fases sem boa cobrança, lote vencido). Em análise: pontos a confirmar (processo parado há 15 dias ou mais, locadora por indicar). Calculado todos os dias a partir dos processos.</p>
-      <div class="pv-cols">
-        <div class="r"><h3 id="pv-rf-h">Red flag</h3><div class="fts-bars pv-flagbars" id="pv-rf-bars"></div><ul class="pv-list" id="pv-rf"><li>—</li></ul></div>
-        <div class="a"><h3 id="pv-an-h">Em análise</h3><div class="fts-bars pv-flagbars" id="pv-an-bars"></div><div id="pv-an">—</div></div>
+    <div class="pv-bar">
+      <p class="fx-take dash-skeleton" id="pv-take" data-source="processo_venda" style="margin:0">—</p>
+      <div class="acts">
+        <input class="pv-in" id="pv-q" type="search" placeholder="Procurar matrícula ou modelo" aria-label="Procurar">
+        <button type="button" class="pv-btn pri" id="pv-new">+ Novo processo</button>
+        <button type="button" class="pv-btn" id="pv-login">✎ Entrar para editar</button>
+        <span class="pv-who" id="pv-who"></span>
       </div>
+    </div>
+    <section class="fx-kpis" id="pv-kpis" aria-label="Indicadores (clique para filtrar)" data-source="processo_venda">
+      <button type="button" class="fx-kpi" data-f="act"><span class="lbl">Em processo</span><span class="val dash-skeleton" data-k="act">—</span></button>
+      <button type="button" class="fx-kpi rf" data-f="rf"><span class="lbl">⚑ Red flag</span><span class="val dash-skeleton" data-k="rf">—</span></button>
+      <button type="button" class="fx-kpi an" data-f="an"><span class="lbl">Em análise</span><span class="val dash-skeleton" data-k="an">—</span></button>
+      <button type="button" class="fx-kpi" data-f="stop" title="Sem passo concluído há 15 dias ou mais"><span class="lbl">Paradas 15+ dias</span><span class="val dash-skeleton" data-k="stop">—</span></button>
+      <button type="button" class="fx-kpi" data-f="cobr" title="Boa cobrança (1.5) por confirmar"><span class="lbl">Por cobrar</span><span class="val dash-skeleton" data-k="cobr">—</span></button>
+      <button type="button" class="fx-kpi" data-f="lote" title="Cobradas, simulação por pedir, lote fecha em 2 dias ou menos"><span class="lbl">Lote a fechar</span><span class="val dash-skeleton" data-k="lote">—</span></button>
+      <button type="button" class="fx-kpi" data-f="conc"><span class="lbl">Concluídos</span><span class="val dash-skeleton" data-k="conc">—</span></button>
     </section>
-    <section class="fx-kpis" id="pv-kpis" aria-label="Indicadores do processo de venda (clique para filtrar)" data-source="processo_venda">
-      <button type="button" class="fx-kpi" data-f="act" aria-pressed="false"><span class="lbl">Viaturas em processo</span><span class="val dash-skeleton" data-k="act">—</span><span class="sub" data-k="actSub">vendidas e ainda por encerrar</span></button>
-      <button type="button" class="fx-kpi rf" data-f="rf" aria-pressed="false"><span class="lbl">⚑ Red flag</span><span class="val dash-skeleton" data-k="rf">—</span><span class="sub">processo bloqueado</span></button>
-      <button type="button" class="fx-kpi an" data-f="an" aria-pressed="false"><span class="lbl">Em análise</span><span class="val dash-skeleton" data-k="an">—</span><span class="sub">pontos a confirmar</span></button>
-      <button type="button" class="fx-kpi" data-f="stop" aria-pressed="false"><span class="lbl">Paradas há 15 dias ou mais</span><span class="val dash-skeleton" data-k="stop">—</span><span class="sub">desde o último passo concluído</span></button>
-      <button type="button" class="fx-kpi" data-f="cobr" aria-pressed="false"><span class="lbl">Por cobrar</span><span class="val dash-skeleton" data-k="cobr">—</span><span class="sub">boa cobrança (1.5) por confirmar</span></button>
-      <button type="button" class="fx-kpi" data-f="lote" aria-pressed="false"><span class="lbl">Lote a fechar ou vencido</span><span class="val dash-skeleton" data-k="lote">—</span><span class="sub">cobradas, simulação por pedir, 2 dias ou menos</span></button>
-      <button type="button" class="fx-kpi" data-f="conc" aria-pressed="false"><span class="lbl">Processos concluídos</span><span class="val dash-skeleton" data-k="conc">—</span><span class="sub">viatura encerrada no mapa de frota</span></button>
-    </section>
-    <p class="fx-hint">Clique numa caixa, numa fase, num motivo ou numa barra para filtrar o quadro; volte a clicar para retirar.</p>
+    <div class="pv-mot" id="pv-mot" aria-label="Motivos (clique para filtrar)"></div>
+    <div class="pv-flow" id="pv-flow" data-source="processo_venda" aria-label="Fases (clique para filtrar)"></div>
     <div class="fts-chips" id="pv-chips"></div>
-    <section class="fts-grid" id="pv-breaks" aria-label="Repartição dos processos (clique para filtrar)"></section>
-    <section class="fx-card" id="pv-fluxo">
-      <h2>Fases do processo</h2>
-      <p class="fx-note">Viaturas em cada fase. Clique numa fase para filtrar o quadro. Gate obrigatório: as fases 2 a 5 só avançam depois de confirmada a boa cobrança (passo 1.5). O lote fecha 7 dias depois da 1.ª cobrança.</p>
-      <div class="pv-wrap"><div class="pv-flow" id="pv-flow" data-source="processo_venda"></div></div>
-    </section>
     <section class="fx-card" id="quadro-processo">
-      <h2>Viaturas em processo de venda</h2>
-      <p class="fx-note" id="pv-filt">Ordenado pelos dias parada (desde o último passo concluído).</p>
+      <h2 id="pv-filt">Viaturas</h2>
       <div class="fx-tablewrap" style="overflow-x:auto">
         <table class="fx-table" id="tb-pvenda" data-source="processo_venda" data-row-key="Plate">
-          <thead><tr>
-            <th>Matrícula</th><th>Modelo</th><th>Locadora</th><th>Abertura</th><th>Progresso</th><th>Passo atual</th><th>Responsável</th><th>Lote</th><th class="num">Dias parada</th><th>WheelSys</th><th>Processo</th>
-          </tr></thead>
+          <thead><tr><th>Matrícula</th><th>Modelo</th><th>Passo atual</th><th>Progresso</th><th class="num">Dias parada</th><th>WheelSys</th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
     </section>
-    <section class="fx-card" id="pv-frota">
-      <h2>Ligação à frota</h2>
-      <p class="fx-note">Cruzamento diário dos processos com as viaturas faturadas e com a situação no WheelSys.</p>
-      <h3 style="margin:8px 0 4px">Vendas faturadas nos últimos 120 dias sem processo aberto</h3>
+    <details class="fx-card">
+      <summary><b>Repartições e ligação à frota</b></summary>
+      <section class="fts-grid" id="pv-breaks" style="margin-top:10px"></section>
+      <h3 style="margin:12px 0 4px">Faturadas (120 dias) sem processo</h3>
       <ul class="pv-list" id="pv-sem"><li>—</li></ul>
-      <h3 style="margin:12px 0 4px">Processos abertos de viaturas que estão na frota ativa (disponíveis ou alugadas)</h3>
+      <h3 style="margin:12px 0 4px">Com processo mas ainda na frota ativa</h3>
       <ul class="pv-list" id="pv-ativas"><li>—</li></ul>
-    </section>
-  </div>
+      <p class="fx-note"><a class="pv-link" id="pv-repo" href="https://github.com/RAFA180473/iconiq-processo-venda/issues" target="_blank" rel="noopener">Abrir os processos no GitHub ↗</a> · Cliente e contrato só aparecem a quem entra para editar.</p>
+    </details>
 
+    <dialog class="pv-dlg" id="pv-dlg" aria-labelledby="pv-dlg-t">
+      <form method="dialog" id="pv-form">
+        <header><h2 id="pv-dlg-t">—</h2><div><a class="pv-link" id="pv-dlg-gh" target="_blank" rel="noopener">GitHub ↗</a> <button type="button" class="pv-btn" id="pv-dlg-x" aria-label="Fechar">✕</button></div></header>
+        <div class="body" id="pv-dlg-b"></div>
+        <footer><span class="pv-msg" id="pv-dlg-m"></span><div><button type="button" class="pv-btn" id="pv-dlg-c">Cancelar</button> <button type="button" class="pv-btn pri" id="pv-dlg-s">Gravar</button></div></footer>
+      </form>
+    </dialog>
+
+    <dialog class="pv-dlg sm" id="pv-auth" aria-labelledby="pv-auth-t">
+      <form method="dialog" id="pv-auth-f">
+        <header><h2 id="pv-auth-t">Entrar para editar</h2><button type="button" class="pv-btn" id="pv-auth-x" aria-label="Fechar">✕</button></header>
+        <div class="body">
+          <p class="fx-note" style="margin:0">As alterações ficam gravadas no processo (GitHub) com o seu nome. Precisa de uma conta GitHub com acesso ao repositório do processo de venda.</p>
+          <ol class="pv-list fx-note" style="margin:0">
+            <li>Crie uma chave em <a class="pv-link" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Fine-grained token ↗</a>: dono <b>RAFA180473</b>, só o repositório <b>iconiq-processo-venda</b>, permissão <b>Issues: Read and write</b>.</li>
+            <li>Cole a chave aqui. Fica guardada só neste browser.</li>
+          </ol>
+          <input class="pv-in" id="pv-tok" type="password" autocomplete="off" placeholder="github_pat_…" aria-label="Chave GitHub">
+          <label class="fx-note"><input type="checkbox" id="pv-rem" checked> Lembrar neste computador</label>
+        </div>
+        <footer><span class="pv-msg" id="pv-auth-m"></span><button type="button" class="pv-btn pri" id="pv-auth-ok">Entrar</button></footer>
+      </form>
+    </dialog>
+  </div>
   <div class="fx-page" id="consignacao" hidden>
     <p class="fx-hint">Consignação: viaturas que saíram do WheelSys (Vehicle List) entre 01/12 e 04/12/2026 e que não têm fatura de venda. Estão a ser validadas pelo Financeiro (Renato Santos): em processo de venda, à consignação ou congeladas. As viaturas Buy-back (rent back) ficam de fora. Valores SEM IVA, da folha do ficheiro master OpMargin.</p>
     <section class="fx-kpis" id="cg-kpis" aria-label="Indicadores da consignação">
@@ -2169,21 +2206,237 @@
     }
 
     // ---------- Processo de venda ----------
-    const PV_FASES = [['Fecho comercial e cobrança','Passos 1.1 a 1.5'],['Consolidação semanal e simulação','Passos 2.1 a 2.3'],['Liquidação à financeira','Passos 3.1 a 3.3'],['Regularização documental e registo (DUA)','Passos 4.1 a 4.4'],['Encerramento','Passos 5.1 e 5.2']];
-    const PV_KEYS = [['1_1','1_2','1_3','1_4','1_5'],['2_1','2_2','2_3'],['3_1','3_2','3_3'],['4_1','4_2','4_3','4_4'],['5_1','5_2']];
+    const PV_FASES = ['Fecho comercial e cobrança', 'Consolidação e simulação', 'Liquidação à financeira', 'Registo (DUA)', 'Encerramento'];
+    const PV_FASES_ISSUE = { 1: 'Fecho comercial e cobrança', 2: 'Consolidação semanal e simulação', 3: 'Liquidação à financeira', 4: 'Regularização documental e registo automóvel (DUA)', 5: 'Encerramento' };
+    const PV_PASSOS = [
+      ['1.1', 'Assinar Sales Contract com o cliente e enviar cópia ao Financeiro', 'Comercial', 'Dia 0'],
+      ['1.2', 'Bloqueio da viatura no nosso parque para levantamento/entrega da viatura', 'Frota / Operações', 'Imediato após contrato'],
+      ['1.3', 'Pedido de cancelamento do seguro, Targa e identificador de Via Verde', 'Frota', 'Imediato após contrato'],
+      ['1.4', 'Emitir fatura proforma ao cliente para pagamento', 'Renato Santos', 'Até 24h após contrato'],
+      ['1.5', 'Confirmar boa cobrança na conta bancária da Iconiq Fleet', 'Renato Santos', 'Imediato (gate obrigatório)'],
+      ['2.1', 'Avaliar volume do lote (aguardar até 1 semana se poucas unidades, para diluir comissões)', 'Renato Santos', 'Máx. 7 dias'],
+      ['2.2', 'Solicitar simulação de liquidação antecipada à financeira (com Valor Residual)', 'Renato Santos', 'Lote completo ou 7.º dia'],
+      ['2.3', 'Conferir capital, comissões bancárias/reembolso, VR + IVA e margem', 'Renato Santos', 'Até 24h após simulação'],
+      ['3.1', 'Confirmar IBAN da locadora e executar transferência de liquidação', 'Renato Santos', 'Dentro da validade'],
+      ['3.2', 'Enviar comprovativo à financeira e notificar equipa Admin / Frota', 'Renato Santos', 'No próprio dia'],
+      ['3.3', 'Pedir / imprimir faturas da financeira (liquidação antecipada + Valor Residual)', 'Renato Santos', 'Acompanhar emissão'],
+      ['4.1', 'Acordo de rescisão parcial: assinatura e reconhecimento de assinatura', 'Admin / Frota', 'Após receção da locadora'],
+      ['4.2', 'MUA (Modelo Único Automóvel): assinar e reconhecer assinaturas (+ Certidão Permanente)', 'Admin / Frota', 'Antes da submissão'],
+      ['4.3', 'Submeter transferência de propriedade (DUA) via Automóvel Online / Conservatória', 'Admin / Frota', 'Até 48h (máx. legal 60 dias)'],
+      ['4.4', 'Enviar comprovativo do registo / novo DUA ao cliente', 'Admin / Frota', 'Imediato após submissão'],
+      ['5.1', 'Confirmar efetivação do cancelamento do seguro, Targa e Via Verde', 'Frota', 'Até 24h após registo'],
+      ['5.2', 'Conciliar dossiê na contabilidade e encerrar viatura no mapa de frota', 'Contabilidade / Frota', 'Até ao fecho mensal'],
+    ];
+    const PV_FICHA = ['Matrícula', 'Marca e modelo', 'Cliente (Sales Contract)', 'Locadora / financeira', 'Contrato leasing n.º', 'Data de abertura', 'Comercial', 'Data de bloqueio', 'Localização', 'Registo de propriedade'];
+    const PV_DATAS = new Set(['Data de abertura', 'Data de bloqueio']);
+    const PV_REGISTO = ['', 'Iconiq e depois cliente', 'Direto à AVEX', 'Direto ao cliente'];
+    const PV_REPO = 'RAFA180473/iconiq-processo-venda';
     const pvDate = (s) => (s ? String(s).slice(0, 10).split('-').reverse().join('/') : '');
+    const pvIso = (t) => { const m = /(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})/.exec(t || ''); return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : (/^\d{4}-\d{2}-\d{2}$/.test(t || '') ? t : ''); };
+    const pvToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+    const pvDays = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
     let pvSel = null;
-    const pvF = { kpi: null, motivo: null, sel: {} };
+    const pvF = { kpi: null, motivo: null, q: '', sel: {} };
     const PV_KPI = { act: ['Em processo', (r) => !r.Concluido], rf: ['Red flag', (r) => !r.Concluido && (r.RedFlags || []).length], an: ['Em análise', (r) => !r.Concluido && (r.EmAnalise || []).length],
       stop: ['Paradas 15+ dias', (r) => !r.Concluido && Number(r.DiasParada) >= 15], cobr: ['Por cobrar', (r) => !r.Concluido && !r.DataCobranca],
-      lote: ['Lote a fechar ou vencido', (r) => !r.Concluido && r.DiasLote != null && Number(r.DiasLote) <= 2], conc: ['Concluídos', (r) => r.Concluido] };
+      lote: ['Lote a fechar', (r) => !r.Concluido && r.DiasLote != null && Number(r.DiasLote) <= 2], conc: ['Concluídos', (r) => r.Concluido] };
     const pvMot = (m) => m.replace(/\d+ dias/, '15+ dias').replace(/ \(.*\)$/, '');
-    const PV_BREAK = [['PassoAtual', 'Passo atual', (r) => r.Concluido ? 'Concluído' : (r.EtapaNome || '—')], ['Locadora', 'Locadora / financeira', (r) => r.Locadora || 'Por indicar'],
-      ['SituacaoWheelSys', 'Situação no WheelSys', (r) => r.SituacaoWheelSys || '—'], ['Responsavel', 'Responsável do passo', (r) => r.Responsavel || (r.Concluido ? 'Concluído' : '—')]];
+    const PV_BREAK = [['PassoAtual', 'Passo atual', (r) => r.Concluido ? 'Concluído' : (r.EtapaNome || '—')], ['Locadora', 'Locadora', (r) => r.Locadora || 'Por indicar'],
+      ['SituacaoWheelSys', 'WheelSys', (r) => r.SituacaoWheelSys || '—'], ['Responsavel', 'Responsável', (r) => r.Responsavel || (r.Concluido ? 'Concluído' : '—')]];
     const pvMatch = (r, skip) => (!pvSel || (!r.Concluido && Number(r.EtapaAtual) === pvSel)) && (!pvF.kpi || PV_KPI[pvF.kpi][1](r))
       && (!pvF.motivo || [...(r.RedFlags || []), ...(r.EmAnalise || [])].some((m) => pvMot(m) === pvF.motivo))
+      && (!pvF.q || `${r.Plate} ${r.Modelo || ''} ${r.Locadora || ''}`.toLowerCase().includes(pvF.q))
       && PV_BREAK.every(([k, , f]) => k === skip || !(pvF.sel[k] && pvF.sel[k].size) || pvF.sel[k].has(f(r)));
-    document.getElementById('pv-kpis').addEventListener('click', (e) => { const b = e.target.closest('[data-f]'); if (!b) return; pvF.kpi = pvF.kpi === b.dataset.f ? null : b.dataset.f; drawProcesso(); });
+
+    // ---- Edição (GitHub Issues API com a chave de cada pessoa) ----
+    const pvAuth = { tok: localStorage.getItem('pv_tok') || sessionStorage.getItem('pv_tok') || '', login: '' };
+    const pvLive = new Map(); // matrícula -> { issue, ficha, marc } lidos diretamente do GitHub
+    const gh = async (path, opt = {}) => {
+      const r = await fetch('https://api.github.com/' + path, { ...opt, headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + pvAuth.tok, 'X-GitHub-Api-Version': '2022-11-28', ...(opt.body ? { 'Content-Type': 'application/json' } : {}) } });
+      if (!r.ok) { let m = ''; try { m = (await r.json()).message || ''; } catch (e) { /* sem corpo */ } throw new Error(`${r.status} ${m}`.trim()); }
+      return r.status === 204 ? null : r.json();
+    };
+    function pvParse(body) {
+      const ficha = {}, marc = {};
+      String(body || '').replace(/\r/g, '').split('\n').forEach((ln) => {
+        let m = /^\s*[-*]\s*\[( |x|X)\]\s*\*\*(\d\.\d)\*\*(.*)$/.exec(ln);
+        if (m) { const on = m[1] !== ' ', rest = m[3]; const tail = (rest.split('_').pop() || '').replace(/^\s*—\s*/, '').trim(); marc[m[2]] = { on, na: on && /\bN\/?A\b/i.test(tail), date: pvIso(tail) }; return; }
+        m = /^\s*[-*]\s*\*\*(.+?):\*\*\s*(.*)$/.exec(ln);
+        if (m && PV_FICHA.includes(m[1].trim())) ficha[m[1].trim()] = m[2].trim();
+      });
+      return { ficha, marc };
+    }
+    const pvStepLine = (k, t, r, p, st) => `- [${st && st.on ? 'x' : ' '}] **${k}** ${t} — _${r} · ${p}_` + (st && st.on ? (st.na ? ' — N/A' : st.date ? ' — ' + pvDate(st.date) : '') : '');
+    function pvBody(old, ficha, marc) {
+      const src = String(old || '').replace(/\r/g, '');
+      if (!/\*\*1\.1\*\*/.test(src)) { // corpo novo, igual ao modelo do repositório
+        const out = ['## Ficha do processo', '', ...PV_FICHA.map((c) => `- **${c}:** ${ficha[c] || ''}`.trimEnd()), '',
+          '> Assinale cada passo quando estiver concluído. Para registar outra data, escreva-a no fim da linha (dd/mm/aaaa). Se o passo não se aplicar, assinale-o e escreva N/A no fim da linha. As fases 2 a 5 só avançam depois da boa cobrança (1.5). Pontos de situação e contactos: nos comentários.', ''];
+        Object.entries(PV_FASES_ISSUE).forEach(([n, nome]) => { out.push(`## Fase ${n} · ${nome}`, ''); PV_PASSOS.filter(([k]) => k[0] === n).forEach(([k, t, r, p]) => out.push(pvStepLine(k, t, r, p, marc[k]))); out.push(''); });
+        return out.join('\n').trimEnd() + '\n';
+      }
+      return src.split('\n').map((ln) => {
+        let m = /^\s*[-*]\s*\[( |x|X)\]\s*\*\*(\d\.\d)\*\*/.exec(ln);
+        if (m) { const p = PV_PASSOS.find(([k]) => k === m[2]); return p ? pvStepLine(...p, marc[m[2]]) : ln; }
+        m = /^(\s*[-*]\s*\*\*(.+?):\*\*)\s*(.*)$/.exec(ln);
+        if (m && PV_FICHA.includes(m[2].trim()) && m[2].trim() in ficha) return `${m[1]} ${ficha[m[2].trim()] || ''}`.trimEnd();
+        return ln;
+      }).join('\n');
+    }
+    function pvApply(r, ficha, marc, closed) { // recalcula a linha do quadro a partir do issue (mesma regra do sync diário)
+      const today = pvToday(); let cur = null, last = '', nOk = 0;
+      PV_PASSOS.forEach(([k, t, resp]) => { const key = 'P' + k.replace('.', '_'), s = marc[k];
+        if (s && s.on && s.na) { r[key] = 'N/A'; nOk++; } else if (s && s.on) { const d = s.date || (r[key] && r[key] !== 'N/A' ? r[key] : today); r[key] = d; if (d > last) last = d; nOk++; } else { r[key] = ''; if (!cur) cur = [k, t, resp]; } });
+      const done = !cur || closed, cobr = r.P1_5 && r.P1_5 !== 'N/A' ? r.P1_5 : '';
+      Object.assign(r, { Concluido: done, EtapaAtual: done ? null : Number(cur[0][0]), PassoAtual: done ? '' : cur[0], EtapaNome: done ? 'Processo concluído' : `${cur[0]} ${cur[1]}`,
+        Responsavel: done ? '' : cur[2], GateEmFalta: !done && !cobr && Number(cur[0][0]) > 1, UltimaEtapaData: last, DiasParada: done || !last ? null : Math.max(0, pvDays(last, today)),
+        EtapasConcluidas: nOk, DataCobranca: cobr, DataLimiteLote: cobr ? new Date(Date.parse(cobr) + 7 * 864e5).toISOString().slice(0, 10) : '' });
+      r.DiasLote = cobr && !done && !r.P2_2 ? pvDays(today, r.DataLimiteLote) : null;
+      if (ficha['Locadora / financeira']) r.Locadora = ficha['Locadora / financeira'];
+      if (ficha['Marca e modelo']) r.Modelo = ficha['Marca e modelo'];
+      if (pvIso(ficha['Data de abertura'])) r.DataVenda = pvIso(ficha['Data de abertura']);
+      const red = [], ana = [];
+      if (!done) { const cli = (ficha['Cliente (Sales Contract)'] || '').trim();
+        if (!cli || /por indicar|a confirmar|\?/i.test(cli)) red.push('Cliente por indicar');
+        if (/^(Available|Rented)/.test(r.SituacaoWheelSys || '')) red.push(`Vendida mas ativa no WheelSys (${r.SituacaoWheelSys})`);
+        if (r.GateEmFalta) red.push('Fases 2 a 5 em curso sem boa cobrança (1.5)');
+        if (r.DiasLote != null && r.DiasLote < 0) red.push(`Lote vencido há ${-r.DiasLote} dias`);
+        if ((r.DiasParada || 0) >= 15) ana.push(`Parada há ${r.DiasParada} dias`);
+        if (!r.Locadora) ana.push('Locadora / financeira por indicar'); }
+      r.RedFlags = red; r.EmAnalise = ana; return r;
+    }
+    function pvWho() {
+      const b = document.getElementById('pv-login'), w = document.getElementById('pv-who');
+      b.textContent = pvAuth.login ? 'Sair' : '✎ Entrar para editar';
+      w.textContent = pvAuth.login ? `A editar como ${pvAuth.login}` : '';
+    }
+    async function pvLoadLive() { // com sessão: lê os issues ao vivo para o quadro mostrar já as alterações da equipa
+      if (!pvAuth.tok) return;
+      try {
+        const u = await gh('user'); pvAuth.login = u.login; pvWho();
+        for (let page = 1; page < 10; page++) {
+          const list = await gh(`repos/${PV_REPO}/issues?state=all&per_page=100&page=${page}`);
+          list.filter((i) => !i.pull_request).forEach((i) => { const p = pvParse(i.body); const pl = (p.ficha['Matrícula'] || i.title || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6).replace(/^(..)(..)(..)$/, '$1-$2-$3'); if (Object.keys(p.marc).length) pvLive.set(pl, { issue: i, ...p }); });
+          if (list.length < 100) break;
+        }
+        const d = dash.data('processo_venda');
+        if (d.status === 'ok') d.data.forEach((r) => { const L = pvLive.get(r.Plate); if (L) pvApply(r, L.ficha, L.marc, L.issue.state === 'closed'); });
+        drawProcesso();
+      } catch (e) { if (/^401/.test(e.message)) { pvLogout(); alert('A chave GitHub deixou de ser válida. Entre de novo.'); } }
+    }
+    function pvLogout() { pvAuth.tok = ''; pvAuth.login = ''; localStorage.removeItem('pv_tok'); sessionStorage.removeItem('pv_tok'); pvWho(); }
+
+    const pvEl = (id) => document.getElementById(id);
+    let pvCur = null; // { row, issue, ficha, marc } em edição; row null = processo novo
+    let pvBase = null;
+    async function pvFrotaBase() { if (!pvBase) { try { pvBase = (await (await fetch('data/frota_base.json', { cache: 'no-store' })).json()).rows || []; } catch (e) { pvBase = []; } } return pvBase; }
+    async function pvOpen(row) {
+      const dlg = pvEl('pv-dlg'), b = pvEl('pv-dlg-b'), msg = pvEl('pv-dlg-m');
+      msg.className = 'pv-msg'; msg.textContent = ''; b.replaceChildren(mk('p', 'fx-note', 'A carregar…'));
+      pvEl('pv-dlg-t').textContent = row ? `${row.Plate} · ${row.Modelo || ''}` : 'Novo processo de venda';
+      const a = pvEl('pv-dlg-gh'); a.hidden = !row; if (row && /^https:\/\/github\.com\//.test(row.IssueUrl || '')) a.href = row.IssueUrl;
+      pvEl('pv-dlg-s').hidden = !pvAuth.tok; pvEl('pv-dlg-s').textContent = row ? 'Gravar' : 'Criar processo';
+      if (!dlg.open) dlg.showModal();
+      let issue = null, ficha = {}, marc = {}, comments = [];
+      if (row && pvAuth.tok) {
+        try { issue = await gh(`repos/${PV_REPO}/issues/${row.Issue}`); ({ ficha, marc } = pvParse(issue.body));
+          comments = issue.comments ? await gh(`repos/${PV_REPO}/issues/${row.Issue}/comments?per_page=100`) : []; }
+        catch (e) { msg.className = 'pv-msg err'; msg.textContent = 'Não consegui ler o processo no GitHub: ' + e.message; }
+      } else if (row) { // sem sessão: só o que o dashboard público tem
+        ficha = { 'Matrícula': row.Plate, 'Marca e modelo': row.Modelo, 'Locadora / financeira': row.Locadora, 'Data de abertura': pvDate(row.DataVenda) };
+        PV_PASSOS.forEach(([k]) => { const v = row['P' + k.replace('.', '_')]; marc[k] = { on: !!v, na: v === 'N/A', date: v && v !== 'N/A' ? v : '' }; });
+      }
+      pvCur = { row, issue, ficha, marc };
+      const ro = !pvAuth.tok; b.replaceChildren();
+      if (ro) { const p = mk('p', 'pv-msg', 'Só leitura. '); const bt = mk('button', 'pv-btn pri', '✎ Entrar para editar'); bt.type = 'button'; bt.addEventListener('click', () => pvEl('pv-auth').showModal()); p.appendChild(bt); b.appendChild(p); }
+      if (row && ((row.RedFlags || []).length || (row.EmAnalise || []).length)) { const f = mk('div', 'pv-flags'); (row.RedFlags || []).forEach((t) => { const s = mk('span', null, '⚑ ' + t); s.style.color = 'var(--color-bad)'; f.appendChild(s); }); (row.EmAnalise || []).forEach((t) => { const s = mk('span', null, t); s.style.color = 'var(--color-warn)'; f.appendChild(s); }); b.appendChild(f); }
+      // Ficha
+      const sf = mk('section'); sf.appendChild(mk('h3', null, 'Ficha')); const g = mk('div', 'pv-grid');
+      PV_FICHA.forEach((c) => {
+        if (ro && /Cliente|Contrato/.test(c)) return;
+        const l = mk('label', null, c); let inp;
+        if (c === 'Registo de propriedade') { inp = mk('select', 'pv-in'); const opts = PV_REGISTO.includes(ficha[c] || '') ? PV_REGISTO : [...PV_REGISTO, ficha[c]]; opts.forEach((o) => { const op = mk('option', null, o || '—'); op.value = o; inp.appendChild(op); }); inp.value = ficha[c] || ''; }
+        else { inp = mk('input', 'pv-in'); inp.type = PV_DATAS.has(c) ? 'date' : 'text'; inp.value = PV_DATAS.has(c) ? pvIso(ficha[c]) : (ficha[c] || ''); }
+        inp.dataset.f = c; inp.disabled = ro || (c === 'Matrícula' && !!row);
+        if (c === 'Matrícula' && !row) { inp.placeholder = 'AA-00-AA'; inp.setAttribute('list', 'pv-plates'); inp.addEventListener('change', pvAuto); }
+        l.appendChild(inp); g.appendChild(l);
+      });
+      sf.appendChild(g); b.appendChild(sf);
+      if (!row) { const dl = mk('datalist'); dl.id = 'pv-plates'; (await pvFrotaBase()).forEach((x) => { const o = mk('option'); o.value = x.Plate; dl.appendChild(o); }); b.appendChild(dl); }
+      // Passos
+      const sp = mk('section'); sp.appendChild(mk('h3', null, 'Passos · assinale e indique a data')); const ps = mk('div', 'pv-ps');
+      const gateOk = () => { const c = ps.querySelector('[data-k="1.5"]'); return c && c.checked; };
+      const sync = () => { ps.querySelectorAll('[data-k]').forEach((cb) => { const k = cb.dataset.k, lock = k[0] !== '1' && !gateOk() && !cb.checked; cb.disabled = ro || lock; const els = ps.querySelectorAll(`[data-row="${k}"]`); els.forEach((e) => e.classList.toggle('lock', lock)); const dt = ps.querySelector(`[data-d="${k}"]`), na = ps.querySelector(`[data-n="${k}"]`); dt.disabled = ro || !cb.checked || na.checked; na.disabled = ro || !cb.checked; if (cb.checked && !dt.value && !na.checked) dt.value = pvToday(); }); };
+      let ph = '';
+      PV_PASSOS.forEach(([k, t, resp, prazo]) => {
+        if (k[0] !== ph) { ph = k[0]; ps.appendChild(mk('div', 'pv-ph', `Fase ${ph} · ${PV_FASES[Number(ph) - 1]}` + (ph !== '1' ? ' (depois da boa cobrança 1.5)' : ''))); }
+        const s = marc[k] || {}; const cb = mk('input'); cb.type = 'checkbox'; cb.checked = !!s.on; cb.dataset.k = k; cb.id = 'pvk' + k; cb.dataset.row = k;
+        const lab = mk('label'); lab.htmlFor = cb.id; lab.dataset.row = k; lab.append(mk('span', 'k', k + ' '), t, mk('div', 'r', `${resp} · ${prazo}`));
+        const dt = mk('input', 'pv-in'); dt.type = 'date'; dt.value = s.na ? '' : (s.date || ''); dt.dataset.d = k; dt.dataset.row = k; dt.setAttribute('aria-label', `Data do passo ${k}`);
+        const nl = mk('label', null); nl.dataset.row = k; const na = mk('input'); na.type = 'checkbox'; na.checked = !!s.na; na.dataset.n = k; nl.append(na, ' N/A');
+        [cb, dt, na].forEach((x) => x.addEventListener('change', sync));
+        ps.append(cb, lab, dt, nl);
+      });
+      sync(); sp.appendChild(ps); b.appendChild(sp);
+      // Ponto de situação
+      if (!ro) { const sc = mk('section'); sc.appendChild(mk('h3', null, 'Ponto de situação (opcional)')); const ta = mk('textarea', 'pv-in'); ta.id = 'pv-com'; ta.rows = 3; ta.style.width = '100%'; ta.placeholder = 'Ex.: cliente pagou, aguarda simulação. Sem IBAN nem dados bancários.'; sc.appendChild(ta); b.appendChild(sc); }
+      if (comments.length) { const sh = mk('section'); sh.appendChild(mk('h3', null, `Histórico (${comments.length})`)); comments.slice(-8).reverse().forEach((c) => { const d = mk('div', 'pv-com'); d.append(mk('b', null, `${c.user ? c.user.login : ''} · ${pvDate(c.created_at)}`), '\n', String(c.body || '').replace(/\n---\n_Generated[\s\S]*$/, '')); sh.appendChild(d); }); b.appendChild(sh); }
+    }
+    async function pvAuto(e) { // processo novo: preencher modelo e locadora a partir da frota
+      const pl = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^(..)(..)(..)$/, '$1-$2-$3'); e.target.value = pl;
+      const x = (await pvFrotaBase()).find((r) => r.Plate === pl); const set = (c, v) => { const i = pvEl('pv-dlg-b').querySelector(`[data-f="${c}"]`); if (i && !i.value && v) i.value = v; };
+      if (x) { set('Marca e modelo', [x.Make, x.Model].filter(Boolean).join(' ')); set('Locadora / financeira', x.LeasingCompany); }
+      const d = dash.data('processo_venda'); const m = pvEl('pv-dlg-m');
+      if (d.status === 'ok' && d.data.some((r) => r.Plate === pl)) { m.className = 'pv-msg err'; m.textContent = `${pl} já tem processo aberto.`; } else { m.className = 'pv-msg'; m.textContent = x ? '' : (pl.length === 8 ? 'Matrícula fora da frota conhecida: confirme.' : ''); }
+    }
+    async function pvSave() {
+      const b = pvEl('pv-dlg-b'), msg = pvEl('pv-dlg-m'), btn = pvEl('pv-dlg-s');
+      const ficha = {}; b.querySelectorAll('[data-f]').forEach((i) => { const c = i.dataset.f; ficha[c] = PV_DATAS.has(c) ? pvDate(i.value) : i.value.trim(); });
+      const marc = {}; b.querySelectorAll('.pv-ps [data-k]').forEach((cb) => { const k = cb.dataset.k; const na = b.querySelector(`[data-n="${k}"]`).checked; marc[k] = { on: cb.checked, na: cb.checked && na, date: cb.checked && !na ? (b.querySelector(`[data-d="${k}"]`).value || pvToday()) : '' }; });
+      const com = (pvEl('pv-com') || {}).value || '';
+      if (/\b[A-Z]{2}\d{2}(?:\s?\d{4}){4,}/.test(com)) { msg.className = 'pv-msg err'; msg.textContent = 'Parece ter um IBAN: retire os dados bancários.'; return; }
+      btn.disabled = true; msg.className = 'pv-msg'; msg.textContent = 'A gravar…';
+      try {
+        const { row } = pvCur; let issue;
+        if (!row) {
+          const pl = ficha['Matrícula']; if (!/^[A-Z0-9]{2}-[A-Z0-9]{2}-[A-Z0-9]{2}$/.test(pl)) throw new Error('Indique a matrícula no formato AA-00-AA.');
+          const d = dash.data('processo_venda'); if (d.status === 'ok' && d.data.some((r) => r.Plate === pl)) throw new Error(`${pl} já tem processo aberto.`);
+          issue = await gh(`repos/${PV_REPO}/issues`, { method: 'POST', body: JSON.stringify({ title: [pl, ficha['Marca e modelo'], ficha['Cliente (Sales Contract)']].filter(Boolean).join(' · '), body: pvBody('', ficha, marc), labels: ['fase 1'] }) });
+        } else {
+          const fresh = await gh(`repos/${PV_REPO}/issues/${row.Issue}`); // corpo mais recente, para não apagar alterações de outra pessoa
+          issue = await gh(`repos/${PV_REPO}/issues/${row.Issue}`, { method: 'PATCH', body: JSON.stringify({ body: pvBody(fresh.body, ficha, marc) }) });
+        }
+        if (com.trim()) await gh(`repos/${PV_REPO}/issues/${issue.number}/comments`, { method: 'POST', body: JSON.stringify({ body: com.trim() }) });
+        const d = dash.data('processo_venda');
+        let r = row || { Plate: ficha['Matrícula'], Issue: issue.number, IssueUrl: issue.html_url, SituacaoWheelSys: '', Comentarios: 0 };
+        pvApply(r, ficha, marc, false);
+        if (com.trim()) r.Comentarios = (r.Comentarios || 0) + 1;
+        const fase = r.Concluido ? 'concluído' : `fase ${r.EtapaAtual}`;
+        const labels = (issue.labels || []).map((l) => l.name).filter((l) => !/^fase \d$|^concluído$/.test(l));
+        await gh(`repos/${PV_REPO}/issues/${issue.number}/labels`, { method: 'PUT', body: JSON.stringify({ labels: [...labels, fase] }) });
+        if (!row && d.status === 'ok') d.data.push(r);
+        pvLive.set(r.Plate, { issue, ficha, marc });
+        msg.className = 'pv-msg ok'; msg.textContent = 'Gravado. Fica registado no GitHub com o seu nome.';
+        drawProcesso(); setTimeout(() => pvEl('pv-dlg').close(), 700);
+      } catch (e) { msg.className = 'pv-msg err'; msg.textContent = 'Não gravou: ' + e.message; }
+      finally { btn.disabled = false; }
+    }
+    pvEl('pv-dlg-s').addEventListener('click', pvSave);
+    ['pv-dlg-x', 'pv-dlg-c'].forEach((id) => pvEl(id).addEventListener('click', () => pvEl('pv-dlg').close()));
+    pvEl('pv-auth-x').addEventListener('click', () => pvEl('pv-auth').close());
+    pvEl('pv-new').addEventListener('click', () => { if (!pvAuth.tok) { pvEl('pv-auth').showModal(); return; } pvOpen(null); });
+    pvEl('pv-login').addEventListener('click', () => { if (pvAuth.login) { pvLogout(); return; } pvEl('pv-auth').showModal(); });
+    pvEl('pv-auth-ok').addEventListener('click', async () => {
+      const t = pvEl('pv-tok').value.trim(), m = pvEl('pv-auth-m'); if (!t) return;
+      pvAuth.tok = t; m.className = 'pv-msg'; m.textContent = 'A verificar…';
+      try { await gh(`repos/${PV_REPO}`); (pvEl('pv-rem').checked ? localStorage : sessionStorage).setItem('pv_tok', t); pvEl('pv-tok').value = ''; m.textContent = ''; pvEl('pv-auth').close(); await pvLoadLive(); if (pvEl('pv-dlg').open && pvCur && pvCur.row) pvOpen(pvCur.row); }
+      catch (e) { pvAuth.tok = ''; m.className = 'pv-msg err'; m.textContent = 'Chave sem acesso ao repositório do processo (' + e.message + ').'; }
+    });
+    pvEl('pv-q').addEventListener('input', (e) => { pvF.q = e.target.value.trim().toLowerCase(); drawProcesso(); });
+    pvEl('pv-kpis').addEventListener('click', (e) => { const b = e.target.closest('[data-f]'); if (!b) return; pvF.kpi = pvF.kpi === b.dataset.f ? null : b.dataset.f; drawProcesso(); });
+    pvEl('tb-pvenda').addEventListener('click', (e) => { const tr = e.target.closest('tr[data-key]'); if (!tr) return; const d = dash.data('processo_venda'); const r = d.status === 'ok' && d.data.find((x) => x.Plate === tr.dataset.key); if (r) pvOpen(r); });
+    pvWho(); if (pvAuth.tok) pvLoadLive();
+
     function drawProcesso() {
       const d = dash.data('processo_venda');
       const ok = d.status === 'ok';
@@ -2191,109 +2444,74 @@
       const extra = window.__pv || {};
       const act = rows.filter((r) => !r.Concluido);
       const k = (key, v) => { const el = document.querySelector(`#pv-kpis [data-k="${key}"]`); if (el) { el.textContent = v; el.classList.toggle('dash-skeleton', !ok); } };
-      k('act', ok ? String(act.length) : '—');
-      k('stop', ok ? String(act.filter((r) => Number(r.DiasParada) >= 15).length) : '—');
-      k('cobr', ok ? String(act.filter((r) => !r.DataCobranca).length) : '—');
-      k('lote', ok ? String(act.filter((r) => r.DiasLote != null && Number(r.DiasLote) <= 2).length) : '—');
-      k('conc', ok ? String(rows.length - act.length) : '—');
-      k('rf', ok ? String(rows.filter(PV_KPI.rf[1]).length) : '—');
-      k('an', ok ? String(rows.filter(PV_KPI.an[1]).length) : '—');
+      Object.entries(PV_KPI).forEach(([key, [, f]]) => k(key, ok ? String(rows.filter(f).length) : '—'));
       document.querySelectorAll('#pv-kpis [data-f]').forEach((b) => b.setAttribute('aria-pressed', String(pvF.kpi === b.dataset.f)));
-      const pvBar = (label, n, max, color, on, fn, title) => { const b = mk('button', 'fts-bar'); b.type = 'button'; b.setAttribute('aria-pressed', String(on)); b.title = title || `${label}: ${n}`;
-        const bar = mk('span', 'b'); const fi = mk('i'); fi.style.width = `${(n / Math.max(1, max)) * 100}%`; fi.style.background = color; bar.appendChild(fi);
-        b.append(mk('span', 't', label), bar, mk('span', 'v', String(n))); b.addEventListener('click', fn); return b; };
-      { // motivos clicáveis
-        const cnt = (key) => { const m = new Map(); act.forEach((r) => new Set((r[key] || []).map(pvMot)).forEach((x) => m.set(x, (m.get(x) || 0) + 1))); return [...m.entries()].sort((a, b) => b[1] - a[1]); };
-        [['RedFlags', 'pv-rf-bars', 'var(--color-bad)'], ['EmAnalise', 'pv-an-bars', 'var(--color-warn)']].forEach(([key, id, col]) => {
-          const items = cnt(key), max = Math.max(1, ...items.map((x) => x[1]));
-          document.getElementById(id).replaceChildren(...items.map(([m, n]) => pvBar(m, n, max, col, pvF.motivo === m, () => { pvF.motivo = pvF.motivo === m ? null : m; drawProcesso(); document.getElementById('quadro-processo').scrollIntoView({ behavior: 'smooth', block: 'start' }); })));
-        });
-      }
-      { // repartições clicáveis
-        const wrap = document.getElementById('pv-breaks'); wrap.replaceChildren();
-        const cols = ['#00f2d7', '#4a9eff', '#e0a84a', '#b38cff'];
-        PV_BREAK.forEach(([key, title, f], i) => {
-          const c = mk('section', 'fts-card'); c.append(mk('h3', null, title), mk('p', 'n', 'Viaturas. Clique para filtrar.'));
-          const m = new Map(); rows.filter((r) => pvMatch(r, key)).forEach((r) => { const v = f(r); m.set(v, (m.get(v) || 0) + 1); });
-          const items = [...m.entries()].sort((a, b) => b[1] - a[1]), max = Math.max(1, ...items.map((x) => x[1])), sel = pvF.sel[key] || new Set();
-          const bars = mk('div', 'fts-bars');
-          bars.append(...(items.length ? items.map(([v, n]) => pvBar(v.length > 60 ? v.slice(0, 58) + '…' : v, n, max, cols[i], sel.has(v), () => { const s2 = pvF.sel[key] || new Set(); if (s2.has(v)) s2.delete(v); else s2.add(v); pvF.sel[key] = s2; drawProcesso(); }, `${v}: ${n}`)) : [mk('p', 'n', 'Sem viaturas com estes filtros.')]));
-          c.appendChild(bars); wrap.appendChild(c);
-        });
-        const chips = []; const add = (t, fn) => chips.push([t, fn]);
-        if (pvSel) add(`Fase ${pvSel}`, () => { pvSel = null; });
-        if (pvF.kpi) add(PV_KPI[pvF.kpi][0], () => { pvF.kpi = null; });
-        if (pvF.motivo) add(pvF.motivo, () => { pvF.motivo = null; });
-        PV_BREAK.forEach(([key, title]) => (pvF.sel[key] || new Set()).forEach((v) => add(`${title}: ${v}`, () => pvF.sel[key].delete(v))));
-        const ch = document.getElementById('pv-chips');
-        ch.replaceChildren(...chips.map(([t, fn]) => { const b = mk('button', 'fts-chip', t + ' ×'); b.type = 'button'; b.addEventListener('click', () => { fn(); drawProcesso(); }); return b; }));
-        if (chips.length > 1) { const b = mk('button', 'fts-clear', 'Limpar filtros'); b.type = 'button'; b.addEventListener('click', () => { pvSel = null; pvF.kpi = null; pvF.motivo = null; pvF.sel = {}; drawProcesso(); }); ch.appendChild(b); }
-      }
-      const take = document.getElementById('pv-take');
-      take.classList.toggle('dash-skeleton', !ok);
-      if (ok) {
-        const counts = Array(6).fill(0); act.forEach((r) => { counts[Number(r.EtapaAtual)]++; });
-        const top = counts.reduce((b, n, i) => (n > counts[b] ? i : b), 1);
-        take.textContent = act.length ? `${act.length} viaturas em processo de venda; a fase com mais viaturas é a ${top} (${PV_FASES[top - 1][0].toLowerCase()}), com ${counts[top]}.` : 'Nenhuma viatura em processo de venda.';
-      } else take.textContent = '—';
-      { // Red flag / Em análise
-        const rf = document.getElementById('pv-rf'), an = document.getElementById('pv-an');
-        rf.replaceChildren(); an.replaceChildren();
-        const link = (r) => { if (/^https:\/\/github\.com\//.test(r.IssueUrl || '')) { const a = mk('a', 'pv-link', `#${r.Issue} ↗`); a.href = r.IssueUrl; a.target = '_blank'; a.rel = 'noopener'; return a; } return mk('span', null, ''); };
-        const reds = act.filter((r) => (r.RedFlags || []).length);
-        document.getElementById('pv-rf-h').textContent = ok ? `Red flag (${reds.length})` : 'Red flag';
-        if (!reds.length) rf.appendChild(mk('li', null, ok ? 'Nenhuma.' : '—'));
-        reds.forEach((r) => { const li = mk('li'); li.append(mk('b', null, r.Plate), ` · ${r.Modelo || ''} · ${r.RedFlags.join('; ')} `, link(r)); rf.appendChild(li); });
-        const grp = {}; act.forEach((r) => (r.EmAnalise || []).forEach((m) => { const g = m.replace(/\d+ dias/, '15+ dias'); (grp[g] = grp[g] || []).push([r, m]); }));
-        const gk = Object.keys(grp);
-        document.getElementById('pv-an-h').textContent = ok ? `Em análise (${new Set(gk.flatMap((g) => grp[g].map(([r]) => r.Plate))).size} viaturas)` : 'Em análise';
-        if (!gk.length) an.textContent = ok ? 'Nada em análise.' : '—';
-        gk.forEach((g) => {
-          const det = mk('details'); det.appendChild(mk('summary', null, `${g.replace('Parada há 15+ dias', 'Paradas há 15 dias ou mais')} (${grp[g].length})`));
-          const ul = mk('ul', 'pv-list');
-          grp[g].sort((x, y) => (y[0].DiasParada || 0) - (x[0].DiasParada || 0)).forEach(([r, m]) => { const li = mk('li'); li.append(mk('b', null, r.Plate), ` · ${r.Modelo || ''}${/Parada/.test(m) ? ' · ' + m : ''} `, link(r)); ul.appendChild(li); });
-          det.appendChild(ul); an.appendChild(det);
-        });
-      }
-      const flow = document.getElementById('pv-flow'); flow.replaceChildren();
-      PV_FASES.forEach(([t, o], i) => {
+      const take = pvEl('pv-take'); take.classList.toggle('dash-skeleton', !ok);
+      take.textContent = ok ? `${act.length} viaturas em processo · ${rows.filter(PV_KPI.rf[1]).length} com red flag` : '—';
+      // motivos
+      const mot = pvEl('pv-mot'); mot.replaceChildren();
+      [['RedFlags', 'r', '⚑ '], ['EmAnalise', 'a', '']].forEach(([key, cls, pre]) => {
+        const m = new Map(); act.forEach((r) => new Set((r[key] || []).map(pvMot)).forEach((x) => m.set(x, (m.get(x) || 0) + 1)));
+        [...m.entries()].sort((a, b) => b[1] - a[1]).forEach(([t, n]) => { const b = mk('button', cls, `${pre}${t} · ${n}`); b.type = 'button'; b.setAttribute('aria-pressed', String(pvF.motivo === t)); b.addEventListener('click', () => { pvF.motivo = pvF.motivo === t ? null : t; drawProcesso(); }); mot.appendChild(b); });
+      });
+      // fases
+      const flow = pvEl('pv-flow'); flow.replaceChildren();
+      PV_FASES.forEach((t, i) => {
         const n = i + 1, c = act.filter((r) => Number(r.EtapaAtual) === n).length;
-        const b = document.createElement('button'); b.type = 'button'; b.className = 'pv-step' + (c ? ' on' : '') + (pvSel === n ? ' sel' : ''); b.id = 'pv-etapa-' + n;
-        b.setAttribute('aria-pressed', String(pvSel === n));
-        b.append(mk('span', 'n', 'Fase ' + n), mk('span', 't', t), mk('span', 'o', o), mk('span', 'c', ok ? `${c} ${c === 1 ? 'viatura' : 'viaturas'}` : '—'));
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'pv-step' + (c ? ' on' : '') + (pvSel === n ? ' sel' : '');
+        b.setAttribute('aria-pressed', String(pvSel === n)); b.title = `Fase ${n}: ${t}`;
+        b.append(mk('span', 't', `${n} · ${t}`), mk('span', 'c', ok ? String(c) : '—'));
         b.addEventListener('click', () => { pvSel = pvSel === n ? null : n; drawProcesso(); });
         flow.appendChild(b);
       });
-      const nf = rows.filter((r) => pvMatch(r)).length;
-      document.getElementById('pv-filt').textContent = (nf !== rows.length ? `${nf} de ${rows.length} viaturas com os filtros escolhidos. ` : '') + 'Ordenado pelos dias parada (desde o último passo concluído).';
+      // repartições
+      const pvBar = (label, n, max, color, on, fn, title) => { const b = mk('button', 'fts-bar'); b.type = 'button'; b.setAttribute('aria-pressed', String(on)); b.title = title || `${label}: ${n}`;
+        const bar = mk('span', 'b'); const fi = mk('i'); fi.style.width = `${(n / Math.max(1, max)) * 100}%`; fi.style.background = color; bar.appendChild(fi);
+        b.append(mk('span', 't', label), bar, mk('span', 'v', String(n))); b.addEventListener('click', fn); return b; };
+      const wrap = pvEl('pv-breaks'); wrap.replaceChildren(); const cols = ['#00f2d7', '#4a9eff', '#e0a84a', '#b38cff'];
+      PV_BREAK.forEach(([key, title, f], i) => {
+        const c = mk('section', 'fts-card'); c.append(mk('h3', null, title));
+        const m = new Map(); rows.filter((r) => pvMatch(r, key)).forEach((r) => { const v = f(r); m.set(v, (m.get(v) || 0) + 1); });
+        const items = [...m.entries()].sort((a, b) => b[1] - a[1]), max = Math.max(1, ...items.map((x) => x[1])), sel = pvF.sel[key] || new Set();
+        const bars = mk('div', 'fts-bars');
+        bars.append(...(items.length ? items.map(([v, n]) => pvBar(v.length > 50 ? v.slice(0, 48) + '…' : v, n, max, cols[i], sel.has(v), () => { const s2 = pvF.sel[key] || new Set(); if (s2.has(v)) s2.delete(v); else s2.add(v); pvF.sel[key] = s2; drawProcesso(); }, `${v}: ${n}`)) : [mk('p', 'n', 'Sem viaturas.')]));
+        c.appendChild(bars); wrap.appendChild(c);
+      });
+      // filtros ativos
+      const chips = []; const add = (t, fn) => chips.push([t, fn]);
+      if (pvSel) add(`Fase ${pvSel}`, () => { pvSel = null; });
+      if (pvF.kpi) add(PV_KPI[pvF.kpi][0], () => { pvF.kpi = null; });
+      if (pvF.motivo) add(pvF.motivo, () => { pvF.motivo = null; });
+      if (pvF.q) add(`Procura: ${pvF.q}`, () => { pvF.q = ''; pvEl('pv-q').value = ''; });
+      PV_BREAK.forEach(([key, title]) => (pvF.sel[key] || new Set()).forEach((v) => add(`${title}: ${v}`, () => pvF.sel[key].delete(v))));
+      const ch = pvEl('pv-chips');
+      ch.replaceChildren(...chips.map(([t, fn]) => { const b = mk('button', 'fts-chip', t + ' ×'); b.type = 'button'; b.addEventListener('click', () => { fn(); drawProcesso(); }); return b; }));
+      if (chips.length > 1) { const b = mk('button', 'fts-clear', 'Limpar filtros'); b.type = 'button'; b.addEventListener('click', () => { pvSel = null; pvF.kpi = null; pvF.motivo = null; pvF.q = ''; pvEl('pv-q').value = ''; pvF.sel = {}; drawProcesso(); }); ch.appendChild(b); }
+      // quadro
+      const list = rows.filter((r) => pvMatch(r)).slice();
+      pvEl('pv-filt').textContent = ok ? (list.length !== rows.length ? `Viaturas · ${list.length} de ${rows.length}` : `Viaturas · ${rows.length}`) + ' · clique numa linha para abrir a ficha' : 'Viaturas';
       const tb = document.querySelector('#tb-pvenda tbody'); tb.replaceChildren();
       const dias = (r) => (r.DiasParada == null ? -1 : Number(r.DiasParada));
-      const list = rows.filter((r) => pvMatch(r)).slice().sort((a, b) => (a.Concluido - b.Concluido) || (dias(b) - dias(a)));
+      list.sort((a, b) => (a.Concluido - b.Concluido) || ((b.RedFlags || []).length - (a.RedFlags || []).length) || (dias(b) - dias(a)));
       list.forEach((r) => {
-        const tr = document.createElement('tr'); tr.dataset.key = r.Plate;
-        const tdM = tdOf(r.Plate); if ((r.RedFlags || []).length) { const bd = mk('span', 'pv-badge', 'Red flag'); bd.title = r.RedFlags.join('; '); tdM.appendChild(bd); } else if ((r.EmAnalise || []).length) { const bd = mk('span', 'pv-badge a', 'Em análise'); bd.title = r.EmAnalise.join('; '); tdM.appendChild(bd); }
-        tr.appendChild(tdM);
-        [r.Modelo || '', r.Locadora || '', pvDate(r.DataVenda)].forEach((x) => tr.appendChild(tdOf(x)));
+        const tr = document.createElement('tr'); tr.dataset.key = r.Plate; tr.title = 'Abrir a ficha';
+        const tdM = tdOf(r.Plate); tdM.style.fontWeight = '600';
+        if ((r.RedFlags || []).length) { const bd = mk('span', 'pv-badge'); bd.title = '⚑ ' + r.RedFlags.join('; '); tdM.appendChild(bd); } else if ((r.EmAnalise || []).length) { const bd = mk('span', 'pv-badge a'); bd.title = r.EmAnalise.join('; '); tdM.appendChild(bd); }
+        tr.append(tdM, tdOf(r.Modelo || ''));
+        const nm = r.Concluido ? 'Concluído' : (r.EtapaNome || ''); const tdN = tdOf(nm.length > 38 ? nm.slice(0, 36) + '…' : nm); tdN.title = `${nm}${r.Responsavel ? ' · ' + r.Responsavel : ''}`; tr.appendChild(tdN);
         const tdP = document.createElement('td'); const dots = mk('span', 'pv-dots');
-        PV_KEYS.forEach((ks) => { const g = mk('span'); ks.forEach((key) => { const v = r['P' + key]; g.appendChild(mk('i', v === 'N/A' ? 'x' : v ? 'd' : (r.PassoAtual === key.replace('_', '.') ? 'c' : ''))); }); dots.appendChild(g); });
-        tdP.appendChild(dots); tdP.title = `${r.EtapasConcluidas} de 16 passos concluídos ou não aplicáveis`; tr.appendChild(tdP);
-        const nm = r.EtapaNome || ''; const tdN = tdOf(nm.length > 44 ? nm.slice(0, 42) + '…' : nm); tdN.title = nm; tr.appendChild(tdN); tr.appendChild(tdOf(r.Responsavel || ''));
-        const tdL = document.createElement('td');
-        if (r.DiasLote != null) { const n = Number(r.DiasLote); tdL.appendChild(mk('span', `fx-ctl ${n < 0 ? 'bad' : n <= 2 ? 'warn' : 'ok'}`, n < 0 ? `vencido há ${-n} d` : n === 0 ? 'fecha hoje' : `faltam ${n} d`)); }
-        else if (!r.Concluido && !r.DataCobranca) tdL.appendChild(mk('span', 'fx-ctl', 'por cobrar'));
-        tr.appendChild(tdL);
+        [['1_1','1_2','1_3','1_4','1_5'],['2_1','2_2','2_3'],['3_1','3_2','3_3'],['4_1','4_2','4_3','4_4'],['5_1','5_2']].forEach((ks) => { const g = mk('span'); ks.forEach((key) => { const v = r['P' + key]; g.appendChild(mk('i', v === 'N/A' ? 'x' : v ? 'd' : (r.PassoAtual === key.replace('_', '.') ? 'c' : ''))); }); dots.appendChild(g); });
+        tdP.appendChild(dots); tdP.title = `${r.EtapasConcluidas} de 17 passos`; tr.appendChild(tdP);
         const tdD = document.createElement('td'); tdD.className = 'num';
         if (r.DiasParada != null) tdD.appendChild(mk('span', `fx-ctl ${dias(r) >= 15 ? 'bad' : dias(r) >= 7 ? 'warn' : 'ok'}`, String(r.DiasParada))); tr.appendChild(tdD);
-        const ativa = /^(Available|Rented)/.test(r.SituacaoWheelSys || '');
-        const tdW = document.createElement('td'); if (r.SituacaoWheelSys) tdW.appendChild(mk('span', 'fx-ctl' + (ativa && !r.Concluido ? ' warn' : ''), r.SituacaoWheelSys + (r.LocalizacaoWheelSys ? ' · ' + r.LocalizacaoWheelSys : ''))); tr.appendChild(tdW);
-        const tdI = document.createElement('td');
-        if (/^https:\/\/github\.com\//.test(r.IssueUrl || '')) { const a = mk('a', 'pv-link', `#${r.Issue}${r.Comentarios ? ' · ' + r.Comentarios + ' com.' : ''} ↗`); a.href = r.IssueUrl; a.target = '_blank'; a.rel = 'noopener'; tdI.appendChild(a); }
-        tr.appendChild(tdI);
+        const ativa = /^(Available|Rented)/.test(r.SituacaoWheelSys || ''); const ws = (r.SituacaoWheelSys || '').replace('Defleet / fora da frota ativa', 'Defleet').replace(' (XML AutoUnion)', '');
+        const tdW = document.createElement('td'); if (ws) { const s = mk('span', 'fx-ctl' + (ativa && !r.Concluido ? ' bad' : ''), ws); s.title = r.SituacaoWheelSys + (r.LocalizacaoWheelSys ? ' · ' + r.LocalizacaoWheelSys : ''); tdW.appendChild(s); } tr.appendChild(tdW);
         tb.appendChild(tr);
       });
-      const fill = (id, items, empty) => { const ul = document.getElementById(id); ul.replaceChildren(); if (!items.length) ul.appendChild(mk('li', null, empty)); items.forEach((t) => ul.appendChild(mk('li', null, t))); };
-      fill('pv-sem', (extra.semProcesso || []).map((s) => `${s.Plate} · ${s.Modelo || ''} · faturada a ${pvDate(s.DataVenda)}${s.Locadora ? ' · ' + s.Locadora : ''}`), ok ? 'Nenhuma: todas as vendas recentes têm processo aberto.' : '—');
-      fill('pv-ativas', rows.filter((r) => (extra.naFrotaAtiva || []).includes(r.Plate)).map((r) => `${r.Plate} · ${r.Modelo || ''} · ${r.SituacaoWheelSys}${r.LocalizacaoWheelSys ? ' em ' + r.LocalizacaoWheelSys : ''} — confirmar se a venda se mantém`), ok ? 'Nenhum.' : '—');
+      if (!list.length) { const tr = mk('tr'); const td = mk('td', null, ok ? 'Nenhuma viatura com estes filtros.' : '—'); td.colSpan = 6; tr.appendChild(td); tb.appendChild(tr); }
+      const fill = (id, items, empty) => { const ul = pvEl(id); ul.replaceChildren(); if (!items.length) ul.appendChild(mk('li', null, empty)); items.forEach((t) => ul.appendChild(mk('li', null, t))); };
+      fill('pv-sem', (extra.semProcesso || []).map((s) => `${s.Plate} · ${s.Modelo || ''} · faturada a ${pvDate(s.DataVenda)}`), ok ? 'Nenhuma.' : '—');
+      fill('pv-ativas', rows.filter((r) => !r.Concluido && /^(Available|Rented)/.test(r.SituacaoWheelSys || '')).map((r) => `${r.Plate} · ${r.Modelo || ''} · ${r.SituacaoWheelSys}${r.LocalizacaoWheelSys ? ' em ' + r.LocalizacaoWheelSys : ''}`), ok ? 'Nenhum.' : '—');
     }
     let redraw = () => {};
     dash.onData(() => redraw());
