@@ -7,6 +7,50 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+  // Exportação para Excel (.xlsx), comum a todas as listagens. SheetJS só é carregado no primeiro clique.
+  window.toXlsx = async function (name, header, rows) {
+    const fname = String(name || 'lista').replace(/\.(csv|xlsx)$/i, '') + '.xlsx';
+    try {
+      if (!window.XLSX) await new Promise((ok, ko) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; sc.onload = ok; sc.onerror = ko; document.head.append(sc); });
+      const ws = XLSX.utils.aoa_to_sheet([header, ...rows]);
+      ws['!cols'] = header.map((h, i) => ({ wch: Math.min(60, Math.max(8, String(h).length + 2, ...rows.slice(0, 300).map((r) => String(r[i] == null ? '' : r[i]).length + 1))) }));
+      ws['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: rows.length, c: Math.max(0, header.length - 1) } }) };
+      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Lista'); XLSX.writeFile(wb, fname);
+    } catch (e) { // sem acesso à biblioteca: CSV que o Excel abre
+      const esc = (v) => { const t = v == null ? '' : String(v).replace('.', typeof v === 'number' ? ',' : '.'); return /[";\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+      const blob = new Blob(['\ufeff' + [header, ...rows].map((r) => r.map(esc).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname.replace(/xlsx$/, 'csv'); document.body.append(a); a.click(); a.remove();
+    }
+  };
+  window.xlsxNum = function (t) { // "1.234,5 €" -> 1234.5; texto fica texto
+    const s = String(t == null ? '' : t).trim();
+    if (!/^-?[\d .]*\d(,\d+)?\s*(€|%|km|d)?$/.test(s) || /^\d{1,2}\/\d/.test(s)) return s;
+    const n = Number(s.replace(/[€%a-z\s]/gi, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'));
+    return Number.isFinite(n) ? (/%$/.test(s) ? n / 100 : n) : s;
+  };
+  window.tableToXlsx = function (table, name) {
+    if (typeof table.__xlsx === 'function') { const x = table.__xlsx(); return window.toXlsx(name, x.header, x.rows); }
+    const header = [...table.querySelectorAll('thead th')].map((th) => th.textContent.trim());
+    const rows = [...table.querySelectorAll('tbody tr')].filter((tr) => tr.offsetParent !== null || !tr.hidden).map((tr) => [...tr.children].map((td) => window.xlsxNum(td.textContent.replace(/\s+/g, ' ').trim())));
+    return window.toXlsx(name, header, rows);
+  };
+  window.addXlsxButtons = function () {
+    document.querySelectorAll('table.fx-table').forEach((t) => {
+      if (t.dataset.xlsx || t.closest('[data-no-xlsx]')) return; t.dataset.xlsx = '1';
+      const card = t.closest('section, .fx-card, .fts-card') || t.parentElement;
+      if (card.querySelector('.xlsx-btn, #nrt-csv, #mt-csv, .fts-exp')) return;
+      const h = (card.querySelector('h2, h3') || {}).textContent || t.id || 'lista';
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'fts-btn xlsx-btn'; b.textContent = '⬇ Excel'; b.title = 'Exportar esta lista para Excel (com os filtros aplicados)';
+      b.addEventListener('click', () => window.tableToXlsx(t, t.dataset.xlsxName || h.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')));
+      const tools = card.querySelector('.fx-tools');
+      if (tools) tools.append(b); else { const w = t.closest('.fx-tablewrap, .fx-scroll') || t; const d = document.createElement('div'); d.className = 'fx-tools'; d.style.justifyContent = 'flex-end'; d.append(b); w.before(d); }
+    });
+  };
+  const tabsH = () => { const t = document.querySelector('.fx-tabs'); if (t) document.documentElement.style.setProperty('--tabs-h', t.getBoundingClientRect().height + 'px'); };
+  window.addEventListener('resize', tabsH);
+  document.addEventListener('DOMContentLoaded', () => { tabsH(); window.addXlsxButtons(); setTimeout(window.addXlsxButtons, 1500); });
+</script>
 <style>
   :root {
     --font-anthropic-sans: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -207,7 +251,7 @@
   .fts-selcol { width: 34px; text-align: center !important; padding-left: 10px !important; padding-right: 4px !important; }
   .fts-selcol input { accent-color: var(--icq-green, #00f2d7); width: 15px; height: 15px; cursor: pointer; }
   .fts-table tbody tr.picked td { background: rgba(0,242,215,.08); }
-  .fts-block { position: sticky; top: 8px; z-index: 6; background: var(--color-panel); border: 1px solid var(--icq-green, var(--color-fg)); border-radius: var(--cds-radius); padding: var(--cds-pad-md) var(--cds-pad-lg); display: flex; flex-direction: column; gap: 8px; box-shadow: var(--cds-shadow-popover); }
+  .fts-block { position: sticky; top: 56px; z-index: 6; background: var(--color-panel); border: 1px solid var(--icq-green, var(--color-fg)); border-radius: var(--cds-radius); padding: var(--cds-pad-md) var(--cds-pad-lg); display: flex; flex-direction: column; gap: 8px; box-shadow: var(--cds-shadow-popover); }
   .fts-block[hidden] { display: none !important; }
   .fts-block-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
   .fts-block h3 { margin: 0; font-family: var(--font-anthropic-serif); font-weight: 800; text-transform: uppercase; color: var(--icq-green, var(--color-fg)); font-size: var(--cds-font-size-body); letter-spacing: .03em; }
@@ -250,6 +294,12 @@
   .fts-bar .b { height: 10px; border-radius: 4px; background: var(--cds-chart-grid); overflow: hidden; }
   .fts-bar .b i { display: block; height: 100%; border-radius: 4px; }
   .fts-bar .v { font-variant-numeric: tabular-nums; color: var(--color-fg-muted); white-space: nowrap; }
+  /* Títulos sempre visíveis: separadores fixos no topo e cabeçalho das tabelas fixo dentro de cada quadro */
+  .fx-tabs { position: sticky; top: 0; z-index: 30; background: var(--color-bg, #031a2b); padding-top: 4px; }
+  .fx-tablewrap { overflow: visible !important; overflow-x: clip !important; }
+  .fx-tablewrap .fx-table th { top: var(--tabs-h, 44px); background: var(--color-panel) !important; padding-top: 6px; padding-bottom: 6px; z-index: 5; }
+  .fx-scroll { max-height: 72vh; }
+  .fx-table thead th, .fts-table thead th { box-shadow: inset 0 -1px 0 var(--color-border-line); }
   .fts-tablebox { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); overflow: auto; max-height: 70vh; }
   .fts-table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
   .fts-table th { position: sticky; top: 0; background: var(--color-panel); z-index: 2; text-align: left; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); border-bottom: 1px solid var(--color-border-line); padding: 0; white-space: nowrap; }
@@ -532,7 +582,7 @@
       <p class="fx-note">Ordenado pelos km em atraso. Km restantes negativos = manutenção já ultrapassada.</p>
       <div class="fx-tools">
         <input id="mq" type="search" placeholder="Procurar matrícula, marca, modelo…" aria-label="Procurar no quadro de manutenções">
-        <button type="button" class="fts-btn" id="mt-csv">Exportar CSV</button>
+        <button type="button" class="fts-btn" id="mt-csv">⬇ Excel</button>
         <span class="fx-count" id="mcnt"></span>
       </div>
       <div class="fx-scroll">
@@ -645,7 +695,7 @@
     <section class="fx-card" id="quadro-processo">
       <h2 id="pv-filt">Viaturas</h2>
       <div class="fx-tablewrap" style="overflow-x:auto">
-        <table class="fx-table" id="tb-pvenda" data-source="processo_venda" data-row-key="Plate">
+        <table class="fx-table" id="tb-pvenda" data-xlsx-name="processo_venda" data-source="processo_venda" data-row-key="Plate">
           <thead><tr><th>Matrícula</th><th>Modelo</th><th>Passo atual</th><th>Progresso</th><th class="num">Dias parada</th><th>WheelSys</th></tr></thead>
           <tbody></tbody>
         </table>
@@ -797,7 +847,7 @@
       <p class="fx-note">Um processo por viatura, com o NRT do WheelSys, prazos, observações e fornecedor. Ordenado pelos dias parada; a barra vermelha marca prazo ultrapassado.</p>
       <div class="fx-tools">
         <input id="nq" type="search" placeholder="Procurar matrícula, modelo, Nº NRT, observações, fornecedor…" aria-label="Procurar no quadro NRT">
-        <button type="button" class="fts-btn" id="nrt-csv">Exportar CSV</button>
+        <button type="button" class="fts-btn" id="nrt-csv">⬇ Excel</button>
         <span class="fx-count" id="ncnt"></span>
       </div>
       <div class="fx-scroll">
@@ -955,7 +1005,7 @@
     const acts = el('div', 'fts-actions');
     const clear = el('button', 'fts-clear', 'Limpar filtros'); clear.type = 'button';
     acts.append(clear);
-    if (opts.csv) { const b = el('button', 'fts-clear', 'Exportar CSV'); b.type = 'button'; b.addEventListener('click', exportCsv); acts.append(b); }
+    if (opts.csv !== false) { const b = el('button', 'fts-btn fts-exp', '⬇ Excel'); b.type = 'button'; b.addEventListener('click', exportCsv); acts.append(b); }
     top.append(tl, acts);
 
     const kpis = el('div', 'fts-kpis');
@@ -1363,10 +1413,8 @@
 
     function exportCsv() {
       const rows = filtered();
-      const esc = (v) => { const s = v == null ? '' : String(v); return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-      const V = vis(); const lines = [V.map((c) => c.l).join(';'), ...rows.map((r) => V.map((c) => esc(c.t === 'date' ? dfmt(String(r[c.k] || '')) : (c.num || c.eur) && r[c.k] != null && r[c.k] !== '' ? String(r[c.k]).replace('.', ',') : r[c.k])).join(';'))];
-      const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = opts.csvName || 'fleet_to_sell.csv'; document.body.append(a); a.click(); a.remove();
+      const V = vis();
+      window.toXlsx(opts.csvName || 'fleet_to_sell', V.map((c) => c.l), rows.map((r) => V.map((c) => c.t === 'date' ? dfmt(String(r[c.k] || '')) : (c.num || c.eur) && r[c.k] != null && r[c.k] !== '' && Number.isFinite(Number(r[c.k])) ? Number(r[c.k]) : (r[c.k] == null ? '' : r[c.k]))));
     }
 
     return {
@@ -1761,9 +1809,7 @@
       const cols = [...nt.querySelectorAll('th')].map((th) => [th.dataset.field, th.textContent.trim()]);
       const esc = (v) => { const s = v == null ? '' : String(v); return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
       const val = (r, k) => ['NRTInicio', 'NRTFimPrevisto'].includes(k) ? `${dFmt(r[k])} ${String(r[k] || '').slice(11, 16)}`.trim() : r[k];
-      const lines = [cols.map((c) => c[1]).join(';'), ...nRowsShown.map((r) => cols.map(([k]) => esc(val(r, k))).join(';'))];
-      const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'quadro_nrt_acompanhamento.csv'; document.body.append(a); a.click(); a.remove();
+      window.toXlsx('quadro_nrt_acompanhamento', cols.map((c) => c[1]), nRowsShown.map((r) => cols.map(([k]) => { const v = val(r, k); return typeof v === 'number' ? v : (v == null ? '' : String(v)); })));
     });
 
     function drawNrt() {
@@ -1923,9 +1969,7 @@
     document.getElementById('mt-csv').addEventListener('click', () => {
       const cols = [...mtt.querySelectorAll('th')].map((th) => [th.dataset.field, th.textContent.trim()]);
       const esc = (v) => { const s = v == null ? '' : String(v); return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-      const lines = [cols.map((c) => c[1]).join(';'), ...mRowsShown.map((r) => cols.map(([k]) => esc(r[k])).join(';'))];
-      const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'manutencoes_a_tratar.csv'; document.body.append(a); a.click(); a.remove();
+      window.toXlsx('manutencoes_a_tratar', cols.map((c) => c[1]), mRowsShown.map((r) => cols.map(([k]) => (r[k] == null ? '' : r[k]))));
     });
     function drawManut() {
       const m = dash.data('manutencoes');
@@ -2436,6 +2480,14 @@
     pvEl('pv-kpis').addEventListener('click', (e) => { const b = e.target.closest('[data-f]'); if (!b) return; pvF.kpi = pvF.kpi === b.dataset.f ? null : b.dataset.f; drawProcesso(); });
     pvEl('tb-pvenda').addEventListener('click', (e) => { const tr = e.target.closest('tr[data-key]'); if (!tr) return; const d = dash.data('processo_venda'); const r = d.status === 'ok' && d.data.find((x) => x.Plate === tr.dataset.key); if (r) pvOpen(r); });
     pvWho(); if (pvAuth.tok) pvLoadLive();
+    pvEl('tb-pvenda').__xlsx = () => {
+      const d = dash.data('processo_venda'); const rows = d.status === 'ok' ? d.data.filter((r) => pvMatch(r)) : [];
+      const P = PV_PASSOS.map(([k]) => k);
+      return { header: ['Matrícula', 'Modelo', 'Locadora', 'Abertura', 'Fase', 'Passo atual', 'Responsável', 'Dias parada', 'Situação WheelSys', 'Localização WheelSys', 'Red flag', 'Em análise', ...P.map((k) => 'Passo ' + k), 'Processo'],
+        rows: rows.map((r) => [r.Plate, r.Modelo || '', r.Locadora || '', pvDate(r.DataVenda), r.Concluido ? 'Concluído' : (r.EtapaAtual || ''), r.Concluido ? '' : (r.EtapaNome || ''), r.Responsavel || '',
+          r.DiasParada == null ? '' : Number(r.DiasParada), r.SituacaoWheelSys || '', r.LocalizacaoWheelSys || '', (r.RedFlags || []).join('; '), (r.EmAnalise || []).join('; '),
+          ...P.map((k) => { const v = r['P' + k.replace('.', '_')]; return v === 'N/A' ? 'N/A' : pvDate(v); }), r.IssueUrl || '']) };
+    };
 
     function drawProcesso() {
       const d = dash.data('processo_venda');
@@ -2517,6 +2569,7 @@
     dash.onData(() => redraw());
 
     redraw = () => {
+      if (window.addXlsxButtons) window.addXlsxButtons();
       const loc = curLoc();
       seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.loc === loc)));
       if (tab === 'fleet') {
