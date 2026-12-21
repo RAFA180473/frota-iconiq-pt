@@ -10,6 +10,7 @@
 <script>
   // Exportação para Excel (.xlsx), comum a todas as listagens. SheetJS só é carregado no primeiro clique.
   window.toXlsx = async function (name, header, rows) {
+    rows = window.fxCF ? window.fxCF.filterExport(header, rows) : rows;
     const fname = String(name || 'lista').replace(/\.(csv|xlsx)$/i, '') + '.xlsx';
     try {
       if (!window.XLSX) await new Promise((ok, ko) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; sc.onload = ok; sc.onerror = ko; document.head.append(sc); });
@@ -32,7 +33,7 @@
   window.tableToXlsx = function (table, name) {
     if (typeof table.__xlsx === 'function') { const x = table.__xlsx(); return window.toXlsx(name, x.header, x.rows); }
     const header = [...table.querySelectorAll('thead th')].map((th) => th.textContent.trim());
-    const rows = [...table.querySelectorAll('tbody tr')].filter((tr) => tr.offsetParent !== null || !tr.hidden).map((tr) => [...tr.children].map((td) => window.xlsxNum(td.textContent.replace(/\s+/g, ' ').trim())));
+    const rows = [...table.querySelectorAll('tbody tr')].filter((tr) => !tr.classList.contains('fx-cf-hide') && (tr.offsetParent !== null || !tr.hidden)).map((tr) => [...tr.children].map((td) => window.xlsxNum(td.textContent.replace(/\s+/g, ' ').trim())));
     return window.toXlsx(name, header, rows);
   };
   window.addXlsxButtons = function () {
@@ -47,9 +48,68 @@
       if (tools) tools.append(b); else { const w = t.closest('.fx-tablewrap, .fx-scroll') || t; const d = document.createElement('div'); d.className = 'fx-tools'; d.style.justifyContent = 'flex-end'; d.append(b); w.before(d); }
     });
   };
+  // Filtros por coluna (seleção) em todas as listagens fx-table. Linhas escondidas ficam fora do "⬇ Excel".
+  window.fxCF = (function () {
+    const norm = (t) => String(t == null ? '' : t).replace(/\s+/g, ' ').trim();
+    const MAXV = 80;
+    function active(t) { return [...t.querySelectorAll('thead select.fx-cf')].filter((s) => s.value !== '').map((s) => ({ i: Number(s.dataset.i), v: s.value, h: s.dataset.h })); }
+    function apply(t) {
+      const f = active(t), rows = [...t.tBodies].flatMap((b) => [...b.rows]);
+      let shown = 0;
+      rows.forEach((tr) => { const ok = !f.length || f.every(({ i, v }) => tr.cells[i] && norm(tr.cells[i].textContent) === v); tr.classList.toggle('fx-cf-hide', !ok); if (ok) shown++; });
+      let note = t.__cfNote;
+      if (!note) { note = t.__cfNote = document.createElement('div'); note.className = 'fx-cf-note'; (t.closest('.fx-tablewrap, .fx-scroll') || t).before(note); }
+      note.hidden = !f.length;
+      note.replaceChildren(document.createTextNode(`Filtro: ${shown} de ${rows.length} linhas · `));
+      const clr = document.createElement('button'); clr.type = 'button'; clr.className = 'fx-cf-clr'; clr.textContent = 'Limpar filtros';
+      clr.addEventListener('click', () => { t.querySelectorAll('thead select.fx-cf').forEach((s) => { s.value = ''; }); apply(t); });
+      note.append(clr);
+    }
+    function build(t) {
+      const head = t.tHead && t.tHead.rows[t.tHead.rows.length - 1]; if (!head) return;
+      const rows = [...t.tBodies].flatMap((b) => [...b.rows]).filter((tr) => tr.cells.length === head.cells.length);
+      [...head.cells].forEach((th, i) => {
+        let sel = th.querySelector('select.fx-cf');
+        const vals = [...new Set(rows.map((tr) => norm(tr.cells[i].textContent)))].filter((v) => v !== '').sort((a, b) => a.localeCompare(b, 'pt', { numeric: true }));
+        if (vals.length < 2 || vals.length > MAXV) { if (sel && !sel.value) sel.remove(); return; }
+        if (!sel) {
+          sel = document.createElement('select'); sel.className = 'fx-cf'; sel.dataset.i = i; sel.dataset.h = norm((th.querySelector('button') || th).textContent);
+          sel.title = 'Filtrar por ' + sel.dataset.h; sel.setAttribute('aria-label', sel.title);
+          sel.addEventListener('click', (e) => e.stopPropagation()); sel.addEventListener('change', () => apply(t));
+          th.append(sel);
+        }
+        const cur = sel.value; sel.replaceChildren(new Option('Todos', ''), ...vals.map((v) => new Option(v.length > 40 ? v.slice(0, 38) + '…' : v, v)));
+        if (cur && !vals.includes(cur)) sel.append(new Option(cur, cur));
+        sel.value = cur;
+      });
+      apply(t);
+    }
+    function init() {
+      document.querySelectorAll('table.fx-table').forEach((t) => {
+        if (t.dataset.cf || t.closest('[data-no-cf]')) return; t.dataset.cf = '1';
+        let pend = 0; const run = () => { if (pend) return; pend = requestAnimationFrame(() => { pend = 0; build(t); }); };
+        new MutationObserver((ms) => { if (ms.some((m) => m.target.closest && !m.target.closest('select.fx-cf'))) run(); }).observe(t, { childList: true, subtree: true });
+        run();
+      });
+    }
+    // Exportações com dados próprios (NRT, manutenções…): aplica os mesmos filtros pelo nome da coluna.
+    let ctx = null;
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest && e.target.closest('button'); if (!b || !/Excel|CSV|⬇/i.test(b.textContent)) { return; }
+      const card = b.closest('section, .fx-card, .fts-card, .fx-page'); const t = card && card.querySelector('table.fx-table');
+      ctx = t ? active(t) : null; setTimeout(() => { ctx = null; }, 1500);
+    }, true);
+    function filterExport(header, rows) {
+      if (!ctx || !ctx.length) return rows;
+      const idx = ctx.map((f) => ({ ...f, j: header.findIndex((h) => norm(h).toLowerCase() === f.h.toLowerCase()) })).filter((f) => f.j >= 0);
+      if (!idx.length) return rows;
+      return rows.filter((r) => idx.every(({ j, v }) => { const c = r[j]; if (norm(c) === v) return true; const n = window.xlsxNum(v); return typeof n === 'number' && Number(c) === n; }));
+    }
+    return { init, apply, build, filterExport };
+  })();
   const tabsH = () => { const t = document.querySelector('.fx-tabs'); if (t) document.documentElement.style.setProperty('--tabs-h', t.getBoundingClientRect().height + 'px'); };
   window.addEventListener('resize', tabsH);
-  document.addEventListener('DOMContentLoaded', () => { tabsH(); window.addXlsxButtons(); setTimeout(window.addXlsxButtons, 1500); });
+  document.addEventListener('DOMContentLoaded', () => { tabsH(); window.addXlsxButtons(); window.fxCF.init(); setTimeout(() => { window.addXlsxButtons(); window.fxCF.init(); }, 1500); });
 </script>
 <style>
   :root {
@@ -167,6 +227,11 @@
   .fx-table th { position: sticky; top: 0; background: var(--color-panel); text-align: left; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); padding: 0; border-bottom: 1px solid var(--color-border-line); z-index: 1; }
   .fx-table th button { all: unset; cursor: pointer; display: block; padding: var(--cds-pad-xs) var(--cds-pad-sm); white-space: nowrap; }
   .fx-table th button:focus-visible { outline: 2px solid var(--color-fg); }
+  .fx-table tr.fx-cf-hide { display: none; }
+  .fx-table th select.fx-cf { display: block; width: calc(100% - 8px); max-width: 14rem; margin: 2px 4px 4px; font: inherit; font-family: var(--font-anthropic-sans); font-size: .68rem; text-transform: none; letter-spacing: 0; color: var(--color-fg); background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 4px; padding: 1px 2px; }
+  .fx-table th select.fx-cf:not([value=""]):focus-visible { outline: 2px solid var(--color-fg); }
+  .fx-cf-note { font-size: .75rem; color: var(--color-fg-muted); margin: 4px 0; }
+  .fx-cf-clr { all: unset; cursor: pointer; text-decoration: underline; color: var(--icq-green, var(--color-fg)); }
   .fx-table th.num, .fx-table td.num { text-align: right; }
   .fx-table td { padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
   .fx-table td.wrap { white-space: normal; min-width: 12rem; }
