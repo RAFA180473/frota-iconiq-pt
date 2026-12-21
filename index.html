@@ -723,13 +723,8 @@
       <form method="dialog" id="pv-auth-f">
         <header><h2 id="pv-auth-t">Entrar para editar</h2><button type="button" class="pv-btn" id="pv-auth-x" aria-label="Fechar">✕</button></header>
         <div class="body">
-          <p class="fx-note" style="margin:0">As alterações ficam gravadas no processo (GitHub) com o seu nome. Precisa de uma conta GitHub com acesso ao repositório do processo de venda.</p>
-          <ol class="pv-list fx-note" style="margin:0">
-            <li>Aceite o convite do RAFA180473 para o repositório <b>iconiq-processo-venda</b> (chega por email do GitHub).</li>
-            <li>Crie uma chave em <a class="pv-link" href="https://github.com/settings/tokens/new?scopes=repo&amp;description=Processo%20de%20venda%20ICONIQ" target="_blank" rel="noopener">GitHub → Tokens (classic) ↗</a>: deixe assinalado só <b>repo</b>, escolha a validade e carregue em <b>Generate token</b>.</li>
-            <li>Cole a chave aqui. Fica guardada só neste browser.</li>
-          </ol>
-          <input class="pv-in" id="pv-tok" type="password" autocomplete="off" placeholder="ghp_…" aria-label="Chave GitHub">
+          <p class="fx-note" style="margin:0">Escreva o seu código pessoal (pedido ao Nuno Cerqueira). Não é preciso conta GitHub. Cada gravação fica registada com o seu nome.</p>
+          <input class="pv-in" id="pv-tok" type="password" autocomplete="off" placeholder="Código pessoal" aria-label="Código pessoal">
           <label class="fx-note"><input type="checkbox" id="pv-rem" checked> Lembrar neste computador</label>
         </div>
         <footer><span class="pv-msg" id="pv-auth-m"></span><button type="button" class="pv-btn pri" id="pv-auth-ok">Entrar</button></footer>
@@ -2293,11 +2288,12 @@
       && (!pvF.q || `${r.Plate} ${r.Modelo || ''} ${r.Locadora || ''}`.toLowerCase().includes(pvF.q))
       && PV_BREAK.every(([k, , f]) => k === skip || !(pvF.sel[k] && pvF.sel[k].size) || pvF.sel[k].has(f(r)));
 
-    // ---- Edição (GitHub Issues API com a chave de cada pessoa) ----
-    const pvAuth = { tok: localStorage.getItem('pv_tok') || sessionStorage.getItem('pv_tok') || '', login: '' };
-    const pvLive = new Map(); // matrícula -> { issue, ficha, marc } lidos diretamente do GitHub
-    const gh = async (path, opt = {}) => {
-      const r = await fetch('https://api.github.com/' + path, { ...opt, headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + pvAuth.tok, 'X-GitHub-Api-Version': '2022-11-28', ...(opt.body ? { 'Content-Type': 'application/json' } : {}) } });
+    // ---- Edição (código pessoal → serviço Cloudflare → GitHub Issues) ----
+    const pvAuth = { tok: localStorage.getItem('pv_code') || sessionStorage.getItem('pv_code') || '', login: '' };
+    const pvLive = new Map(); // matrícula -> { issue, ficha, marc } lidos do GitHub através do serviço Cloudflare
+    const PV_API = /\.pages\.dev$/.test(location.hostname) ? '/api/gh/' : 'https://frota-iconiq-pt.pages.dev/api/gh/';
+    const gh = async (path, opt = {}) => { // o código pessoal vai para o serviço Cloudflare, que grava com a chave GitHub guardada lá
+      const r = await fetch(PV_API + path, { ...opt, headers: { 'X-PV-Code': pvAuth.tok, ...(opt.body ? { 'Content-Type': 'application/json' } : {}) } });
       if (!r.ok) { let m = ''; try { m = (await r.json()).message || ''; } catch (e) { /* sem corpo */ } throw new Error(`${r.status} ${m}`.trim()); }
       return r.status === 204 ? null : r.json();
     };
@@ -2367,9 +2363,9 @@
         const d = dash.data('processo_venda');
         if (d.status === 'ok') d.data.forEach((r) => { const L = pvLive.get(r.Plate); if (L) pvApply(r, L.ficha, L.marc, L.issue.state === 'closed'); });
         drawProcesso();
-      } catch (e) { if (/^401/.test(e.message)) { pvLogout(); alert('A chave GitHub deixou de ser válida. Entre de novo.'); } }
+      } catch (e) { if (/^401/.test(e.message)) { pvLogout(); alert('O código deixou de ser válido. Entre de novo.'); } }
     }
-    function pvLogout() { pvAuth.tok = ''; pvAuth.login = ''; localStorage.removeItem('pv_tok'); sessionStorage.removeItem('pv_tok'); pvWho(); }
+    function pvLogout() { pvAuth.tok = ''; pvAuth.login = ''; localStorage.removeItem('pv_code'); sessionStorage.removeItem('pv_code'); localStorage.removeItem('pv_tok'); pvWho(); }
 
     const pvEl = (id) => document.getElementById(id);
     let pvCur = null; // { row, issue, ficha, marc } em edição; row null = processo novo
@@ -2474,8 +2470,8 @@
     pvEl('pv-auth-ok').addEventListener('click', async () => {
       const t = pvEl('pv-tok').value.trim(), m = pvEl('pv-auth-m'); if (!t) return;
       pvAuth.tok = t; m.className = 'pv-msg'; m.textContent = 'A verificar…';
-      try { await gh(`repos/${PV_REPO}`); (pvEl('pv-rem').checked ? localStorage : sessionStorage).setItem('pv_tok', t); pvEl('pv-tok').value = ''; m.textContent = ''; pvEl('pv-auth').close(); await pvLoadLive(); if (pvEl('pv-dlg').open && pvCur && pvCur.row) pvOpen(pvCur.row); }
-      catch (e) { pvAuth.tok = ''; m.className = 'pv-msg err'; m.textContent = 'Chave sem acesso ao repositório do processo (' + e.message + ').'; }
+      try { await gh(`repos/${PV_REPO}`); (pvEl('pv-rem').checked ? localStorage : sessionStorage).setItem('pv_code', t); pvEl('pv-tok').value = ''; m.textContent = ''; pvEl('pv-auth').close(); await pvLoadLive(); if (pvEl('pv-dlg').open && pvCur && pvCur.row) pvOpen(pvCur.row); }
+      catch (e) { pvAuth.tok = ''; m.className = 'pv-msg err'; m.textContent = (/^401/.test(e.message) ? 'Código inválido.' : 'Não foi possível entrar (' + e.message + ').'); }
     });
     pvEl('pv-q').addEventListener('input', (e) => { pvF.q = e.target.value.trim().toLowerCase(); drawProcesso(); });
     pvEl('pv-kpis').addEventListener('click', (e) => { const b = e.target.closest('[data-f]'); if (!b) return; pvF.kpi = pvF.kpi === b.dataset.f ? null : b.dataset.f; drawProcesso(); });
