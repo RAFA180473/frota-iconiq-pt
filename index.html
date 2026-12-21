@@ -2530,8 +2530,9 @@
     pvEl('pv-dlg-s').addEventListener('click', pvSave);
     ['pv-dlg-x', 'pv-dlg-c'].forEach((id) => pvEl(id).addEventListener('click', () => pvEl('pv-dlg').close()));
     pvEl('pv-auth-x').addEventListener('click', () => pvEl('pv-auth').close());
-    pvEl('pv-new').addEventListener('click', () => { if (!pvAuth.tok) { pvEl('pv-auth').showModal(); return; } pvOpen(null); });
-    pvEl('pv-login').addEventListener('click', () => { if (pvAuth.login) { pvLogout(); return; } pvEl('pv-auth').showModal(); });
+    const pvGoEdit = () => { if (/\.pages\.dev$/.test(location.hostname)) return false; location.href = 'https://frota-iconiq-pt.pages.dev/' + (location.hash || '#processo-venda'); return true; }; // a edição corre no endereço do Cloudflare (mesmo servidor do serviço de gravação)
+    pvEl('pv-new').addEventListener('click', () => { if (pvGoEdit()) return; if (!pvAuth.tok) { pvEl('pv-auth').showModal(); return; } pvOpen(null); });
+    pvEl('pv-login').addEventListener('click', () => { if (!pvAuth.login && pvGoEdit()) return; if (pvAuth.login) { pvLogout(); return; } pvEl('pv-auth').showModal(); });
     pvEl('pv-auth-ok').addEventListener('click', async () => {
       const t = pvEl('pv-tok').value.trim(), m = pvEl('pv-auth-m'); if (!t) return;
       pvAuth.tok = t; m.className = 'pv-msg'; m.textContent = 'A verificar…';
