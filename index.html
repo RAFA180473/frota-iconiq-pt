@@ -725,10 +725,11 @@
         <div class="body">
           <p class="fx-note" style="margin:0">As alterações ficam gravadas no processo (GitHub) com o seu nome. Precisa de uma conta GitHub com acesso ao repositório do processo de venda.</p>
           <ol class="pv-list fx-note" style="margin:0">
-            <li>Crie uma chave em <a class="pv-link" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Fine-grained token ↗</a>: dono <b>RAFA180473</b>, só o repositório <b>iconiq-processo-venda</b>, permissão <b>Issues: Read and write</b>.</li>
+            <li>Aceite o convite do RAFA180473 para o repositório <b>iconiq-processo-venda</b> (chega por email do GitHub).</li>
+            <li>Crie uma chave em <a class="pv-link" href="https://github.com/settings/tokens/new?scopes=repo&amp;description=Processo%20de%20venda%20ICONIQ" target="_blank" rel="noopener">GitHub → Tokens (classic) ↗</a>: deixe assinalado só <b>repo</b>, escolha a validade e carregue em <b>Generate token</b>.</li>
             <li>Cole a chave aqui. Fica guardada só neste browser.</li>
           </ol>
-          <input class="pv-in" id="pv-tok" type="password" autocomplete="off" placeholder="github_pat_…" aria-label="Chave GitHub">
+          <input class="pv-in" id="pv-tok" type="password" autocomplete="off" placeholder="ghp_…" aria-label="Chave GitHub">
           <label class="fx-note"><input type="checkbox" id="pv-rem" checked> Lembrar neste computador</label>
         </div>
         <footer><span class="pv-msg" id="pv-auth-m"></span><button type="button" class="pv-btn pri" id="pv-auth-ok">Entrar</button></footer>
