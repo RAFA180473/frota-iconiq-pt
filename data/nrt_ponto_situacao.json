@@ -1,0 +1,21 @@
+{
+  "descricao": "Ponto de situação das viaturas imobilizadas há mais de 7 dias, dado pela Frota (Tiago Castro) em resposta ao email semanal de manutenções. Serve de base ao acompanhamento da semana seguinte e às observações dos NRT no WheelSys.",
+  "atualizacoes": [
+    {
+      "data": "2026-12-21",
+      "fonte": "Email de Tiago Castro (frota@autounion.pt), 21/12/2026 16:10, RE: Manutenções expiradas e a vencer – 21/12/2026",
+      "rever_em": "2026-12-28",
+      "viaturas": [
+        {"Plate": "BU-77-BZ", "NRTNo": "NRT-4932", "Motivo": "Manutenção", "DiasImobilizacao": 130, "Oficina": "", "Ponto": "Substituídos vela, bobine e injetor do cilindro n.º 1, mas o problema persiste. Será necessário abrir o motor para identificar a origem da avaria.", "Proximo": "Abertura do motor"},
+        {"Plate": "CF-95-TH", "NRTNo": "NRT-5838", "Motivo": "Colisão", "DiasImobilizacao": 57, "Oficina": "Zé da Horta", "Ponto": "Peritagem agendada para 16/12/2026, mas o perito não compareceu. Contactado responsável da companhia CED para agilizar a peritagem.", "Proximo": "Nova data de peritagem"},
+        {"Plate": "CJ-69-IE", "NRTNo": "NRT-6002", "Motivo": "Avaria/Garantia", "DiasImobilizacao": 51, "Oficina": "JOP", "Ponto": "Substituída a touche hidráulica do cilindro n.º 1, mas o motor continua com ruído. Será necessário abrir o motor para averiguar a origem.", "Proximo": "Abertura do motor"},
+        {"Plate": "CJ-82-IE", "NRTNo": "NRT-6119", "Motivo": "Avaria/Garantia", "DiasImobilizacao": 28, "Oficina": "Soauto – Comércio de Automóveis, S.A.", "Ponto": "Autorizada a desmontagem da caixa de velocidades em garantia; a oficina só consegue avançar a partir de janeiro.", "Proximo": "Intervenção em janeiro"},
+        {"Plate": "CJ-73-ID", "NRTNo": "NRT-6146", "Motivo": "Avaria", "DiasImobilizacao": 25, "Oficina": "Santogal Abrunheira", "Ponto": "Aguarda chegada de peça de cablagem do airbag.", "Proximo": "Chegada da peça"},
+        {"Plate": "CF-80-SB", "NRTNo": "NRT-6084", "Motivo": "Avaria/Garantia", "DiasImobilizacao": 24, "Oficina": "Carby – Volkswagen Comerciais Faro", "Ponto": "Problema no sistema AdBlue. Tiago vai contactar a oficina para ponto de situação.", "Proximo": "Ponto de situação da oficina"},
+        {"Plate": "CI-02-NZ", "NRTNo": "NRT-6210", "Motivo": "Avaria/Garantia", "DiasImobilizacao": 19, "Oficina": "Caetano Baviera", "Ponto": "Reparada há bastante tempo, ainda não recolhida. Bruno Carrasqueira vai recolhê-la a 22/12.", "Proximo": "Recolha a 22/12 e fecho do NRT"},
+        {"Plate": "CI-77-OV", "NRTNo": "NRT-6240", "Motivo": "Colisão", "DiasImobilizacao": 13, "Oficina": "Zé da Horta", "Ponto": "Lapso da Fidelidade (confundiu a oficina com outra no Norte), já corrigido. Peritagem prevista para esta semana.", "Proximo": "Peritagem até 24/12"},
+        {"Plate": "CA-96-RC", "NRTNo": "NRT-6253", "Motivo": "Assistência em Viagem", "DiasImobilizacao": 11, "Oficina": "Assistência em Viagem", "Ponto": "Peritagem feita a 21/12; segundo o perito deverá ser perda total, com pagamento do valor comercial.", "Proximo": "Confirmação de perda total e pagamento"}
+      ]
+    }
+  ]
+}
