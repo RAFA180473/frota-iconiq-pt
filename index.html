@@ -714,7 +714,7 @@
       .pv-list { margin: 0; padding-left: 1.1rem; } .pv-list li { margin: 2px 0; }
       .pv-link { font-weight: var(--cds-font-weight-medium); color: var(--color-fg); }
       dialog.pv-dlg { margin: 0 0 0 auto; height: 100dvh; max-height: 100dvh; width: min(46rem, 100vw); max-width: 100vw; border: 0; padding: 0; background: var(--color-bg, #031a2b); color: var(--color-fg); box-shadow: -8px 0 30px rgba(0,0,0,.4); }
-      dialog.pv-dlg.sm { margin: auto; height: auto; max-height: 90dvh; width: min(32rem, 95vw); border-radius: 12px; }
+      dialog.pv-dlg.sm { margin: auto; height: fit-content; max-height: 90dvh; width: min(32rem, 95vw); border-radius: 12px; }
       dialog.pv-dlg::backdrop { background: rgba(0,0,0,.45); }
       .pv-dlg form { display: flex; flex-direction: column; height: 100%; }
       .pv-dlg header, .pv-dlg footer { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 12px 18px; border-bottom: 1px solid var(--color-border-line); }
@@ -734,6 +734,16 @@
       .pv-msg { font-size: var(--cds-font-size-caption); } .pv-msg.err { color: var(--color-bad); } .pv-msg.ok { color: var(--color-ok); }
       .pv-com { border-left: 3px solid var(--color-border-line); padding: 4px 10px; font-size: var(--cds-font-size-caption); white-space: pre-wrap; }
       .pv-com b { color: var(--color-fg); }
+      #tb-prevenda tbody tr[data-key], #tb-prevenda tbody tr[data-key] td { cursor: pointer; }
+      .pr-pick { display: flex; flex-direction: column; max-height: 15rem; overflow: auto; border: 1px solid var(--color-border-line); border-radius: 8px; }
+      .pr-pick button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; padding: 8px 10px; font-size: var(--cds-font-size-caption); border-bottom: 1px solid var(--color-border-line); }
+      .pr-pick button:hover, .pr-pick button:focus-visible { background: rgba(0,242,215,.10); }
+      .pr-pick button[aria-pressed="true"] { background: rgba(0,242,215,.18); }
+      .pr-pick span { color: var(--color-fg-muted); }
+      .pr-pick p { padding: 8px 10px; }
+      .pv-dlg.sm form { height: auto; max-height: 90dvh; }
+      @media (max-width: 760px) { .pv-flow { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); } .fx-tabs { overflow-x: auto; } .fx-tabs > * { flex: none; white-space: nowrap; } }
+      .pr-acts { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
       .pv-flags { display: flex; flex-wrap: wrap; gap: 6px; } .pv-flags span { font-size: .72rem; padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor; }
     </style>
     <div class="pv-bar">
@@ -757,6 +767,16 @@
     <div class="pv-mot" id="pv-mot" aria-label="Motivos (clique para filtrar)"></div>
     <div class="pv-flow" id="pv-flow" data-source="processo_venda" aria-label="Fases (clique para filtrar)"></div>
     <div class="fts-chips" id="pv-chips"></div>
+    <section class="fx-card" id="pre-venda">
+      <div class="pv-bar"><h2 id="pr-t">Pré-venda</h2><button type="button" class="pv-btn pri" id="pr-new">+ Pré-venda</button></div>
+      <p class="fx-note">Viaturas ainda em aluguer com venda prevista. Só passam a processo de venda quando estiverem em defleet.</p>
+      <div class="fx-tablewrap" style="overflow-x:auto">
+        <table class="fx-table" id="tb-prevenda" data-xlsx-name="pre_venda" data-source="processo_venda" data-row-key="Plate">
+          <thead><tr><th>Matrícula</th><th>Modelo</th><th>WheelSys</th><th>Localização</th><th>Desde</th><th>Entrega prevista</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
     <section class="fx-card" id="quadro-processo">
       <h2 id="pv-filt">Viaturas</h2>
       <div class="fx-tablewrap" style="overflow-x:auto">
@@ -781,6 +801,14 @@
         <header><h2 id="pv-dlg-t">—</h2><div><a class="pv-link" id="pv-dlg-gh" target="_blank" rel="noopener">GitHub ↗</a> <button type="button" class="pv-btn" id="pv-dlg-x" aria-label="Fechar">✕</button></div></header>
         <div class="body" id="pv-dlg-b"></div>
         <footer><span class="pv-msg" id="pv-dlg-m"></span><div><button type="button" class="pv-btn" id="pv-dlg-c">Cancelar</button> <button type="button" class="pv-btn pri" id="pv-dlg-s">Gravar</button></div></footer>
+      </form>
+    </dialog>
+
+    <dialog class="pv-dlg sm" id="pr-dlg" aria-labelledby="pr-dlg-t">
+      <form method="dialog" id="pr-form">
+        <header><h2 id="pr-dlg-t">—</h2><button type="button" class="pv-btn" id="pr-dlg-x" aria-label="Fechar">✕</button></header>
+        <div class="body" id="pr-dlg-b"></div>
+        <footer><span class="pv-msg" id="pr-dlg-m" role="status"></span><div class="pr-acts" id="pr-acts"></div></footer>
       </form>
     </dialog>
 
@@ -2416,17 +2444,48 @@
       b.textContent = pvAuth.login ? 'Sair' : '✎ Entrar para editar';
       w.textContent = pvAuth.login ? `A editar como ${pvAuth.login}` : '';
     }
+    // Situação no WheelSys: só entram no processo de venda viaturas em defleet (as ativas vão para a pré-venda).
+    let pvWsMap = null;
+    async function pvWs() {
+      if (pvWsMap) return pvWsMap;
+      const r = await fetch('data/wheelsys_latest.csv', { cache: 'no-store' }); if (!r.ok) throw new Error('não consegui confirmar a situação no WheelSys');
+      const m = new Map(d3.csvParse((await r.text()).replace(/^\uFEFF/, '')).map((x) => [String(x.Plate || '').trim().toUpperCase(), x]));
+      if (!m.size) throw new Error('não consegui confirmar a situação no WheelSys');
+      return (pvWsMap = m);
+    }
+    const PV_DEFLEET = 'Defleet / fora da frota ativa';
+    const pvSit = (pl) => { const w = pvWsMap && pvWsMap.get(pl); return pvWsMap ? { SituacaoWheelSys: (w && w.Situacao) || PV_DEFLEET, LocalizacaoWheelSys: (w && w.Localizacao) || '' } : { SituacaoWheelSys: '', LocalizacaoWheelSys: '' }; };
+    const pvDefleet = (sit) => /^Defleet/i.test(sit || '');
+    const pvNovaLinha = (pl, issue) => ({ Plate: pl, Issue: issue.number, IssueUrl: issue.html_url, ...pvSit(pl), Comentarios: issue.comments || 0 });
+    const pvSoDefleet = async (pl) => { await pvWs(); const s = pvSit(pl).SituacaoWheelSys; return pvDefleet(s) ? '' : `${pl} ainda está ativa no WheelSys (${s}). Só entram viaturas em defleet: use a Pré-venda.`; };
+    // Pré-venda: issue com a etiqueta "pré-venda" e sem passos, criado sempre à mão.
+    const PR_LABEL = 'pré-venda';
+    const PR_CAMPOS = ['Matrícula', 'Marca e modelo', 'Cliente (Sales Contract)', 'Locadora / financeira', 'Comercial', 'Entrega prevista'];
+    const prIs = (i) => i.state === 'open' && (i.labels || []).some((l) => l.name === PR_LABEL);
+    const prParse = (body) => { const f = {}; String(body || '').replace(/\r/g, '').split('\n').forEach((ln) => { const m = /^\s*[-*]\s*\*\*(.+?):\*\*\s*(.*)$/.exec(ln); if (m && PR_CAMPOS.includes(m[1].trim())) f[m[1].trim()] = m[2].trim(); }); return f; };
+    const prBody = (f) => ['## Pré-venda', '', ...PR_CAMPOS.map((c) => `- **${c}:** ${f[c] || ''}`.trimEnd()), '', '> Viatura ainda em aluguer. Passa a processo de venda, no dashboard, quando estiver em defleet.', ''].join('\n');
+    const prRow = (i) => { const f = prParse(i.body); return { Plate: f['Matrícula'] || String(i.title || '').slice(0, 8), Issue: i.number, IssueUrl: i.html_url, Modelo: f['Marca e modelo'] || '', Locadora: f['Locadora / financeira'] || '', EntregaPrevista: pvIso(f['Entrega prevista']), Criada: String(i.created_at || '').slice(0, 10), ficha: f }; };
+    const prWs = (r) => Object.assign(r, pvSit(r.Plate));
+    const prRows = () => (window.__pv || {}).preVenda || [];
     async function pvLoadLive() { // com sessão: lê os issues ao vivo para o quadro mostrar já as alterações da equipa
       if (!pvAuth.tok) return;
       try {
         const u = await gh('user'); pvAuth.login = u.login; pvWho();
+        const pre = [], abertos = new Set();
         for (let page = 1; page < 10; page++) {
           const list = await gh(`repos/${PV_REPO}/issues?state=all&per_page=100&page=${page}`);
-          list.filter((i) => !i.pull_request).forEach((i) => { const p = pvParse(i.body); const pl = (p.ficha['Matrícula'] || i.title || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6).replace(/^(..)(..)(..)$/, '$1-$2-$3'); if (Object.keys(p.marc).length) pvLive.set(pl, { issue: i, ...p }); });
+          list.filter((i) => !i.pull_request && i.state_reason !== 'not_planned').forEach((i) => { if (prIs(i)) { pre.push(prRow(i)); return; } const p = pvParse(i.body); const pl = (p.ficha['Matrícula'] || i.title || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6).replace(/^(..)(..)(..)$/, '$1-$2-$3'); if (Object.keys(p.marc).length) { pvLive.set(pl, { issue: i, ...p }); abertos.add(i.number); } });
           if (list.length < 100) break;
         }
+        await pvWs().catch(() => {}); // sem o ficheiro, a situação fica em branco
+        for (let n = 0; n < 50 && dash.data('processo_venda').status === 'loading'; n++) await new Promise((ok) => setTimeout(ok, 200));
         const d = dash.data('processo_venda');
-        if (d.status === 'ok') d.data.forEach((r) => { const L = pvLive.get(r.Plate); if (L) pvApply(r, L.ficha, L.marc, L.issue.state === 'closed'); });
+        pre.forEach(prWs); (window.__pv = window.__pv || {}).preVenda = pre;
+        if (d.status === 'ok') {
+          for (let i = d.data.length - 1; i >= 0; i--) if (!abertos.has(d.data[i].Issue)) d.data.splice(i, 1); // retirado depois da última sincronização
+          pvLive.forEach((L, pl) => { if (!d.data.some((r) => r.Plate === pl)) d.data.push(pvNovaLinha(pl, L.issue)); }); // aberto depois da última sincronização
+          d.data.forEach((r) => { const L = pvLive.get(r.Plate); if (L) pvApply(r, L.ficha, L.marc, L.issue.state === 'closed'); });
+        }
         drawProcesso();
       } catch (e) { if (/^401/.test(e.message)) { pvLogout(); alert('O código deixou de ser válido. Entre de novo.'); } }
     }
@@ -2494,6 +2553,7 @@
       if (x) { set('Marca e modelo', [x.Make, x.Model].filter(Boolean).join(' ')); set('Locadora / financeira', x.LeasingCompany); }
       const d = dash.data('processo_venda'); const m = pvEl('pv-dlg-m');
       if (d.status === 'ok' && d.data.some((r) => r.Plate === pl)) { m.className = 'pv-msg err'; m.textContent = `${pl} já tem processo aberto.`; } else { m.className = 'pv-msg'; m.textContent = x ? '' : (pl.length === 8 ? 'Matrícula fora da frota conhecida: confirme.' : ''); }
+      if (pl.length === 8) { let av; try { av = await pvSoDefleet(pl); } catch (err) { av = err.message; } if (av && e.target.value === pl) { m.className = 'pv-msg err'; m.textContent = av; } }
     }
     async function pvSave() {
       const b = pvEl('pv-dlg-b'), msg = pvEl('pv-dlg-m'), btn = pvEl('pv-dlg-s');
@@ -2507,6 +2567,8 @@
         if (!row) {
           const pl = ficha['Matrícula']; if (!/^[A-Z0-9]{2}-[A-Z0-9]{2}-[A-Z0-9]{2}$/.test(pl)) throw new Error('Indique a matrícula no formato AA-00-AA.');
           const d = dash.data('processo_venda'); if (d.status === 'ok' && d.data.some((r) => r.Plate === pl)) throw new Error(`${pl} já tem processo aberto.`);
+          if (prRows().some((r) => r.Plate === pl)) throw new Error(`${pl} está em pré-venda: abra-a aí e passe-a a processo.`);
+          const av = await pvSoDefleet(pl); if (av) throw new Error(av);
           issue = await gh(`repos/${PV_REPO}/issues`, { method: 'POST', body: JSON.stringify({ title: [pl, ficha['Marca e modelo'], ficha['Cliente (Sales Contract)']].filter(Boolean).join(' · '), body: pvBody('', ficha, marc), labels: ['fase 1'] }) });
         } else {
           const fresh = await gh(`repos/${PV_REPO}/issues/${row.Issue}`); // corpo mais recente, para não apagar alterações de outra pessoa
@@ -2514,7 +2576,7 @@
         }
         if (com.trim()) await gh(`repos/${PV_REPO}/issues/${issue.number}/comments`, { method: 'POST', body: JSON.stringify({ body: com.trim() }) });
         const d = dash.data('processo_venda');
-        let r = row || { Plate: ficha['Matrícula'], Issue: issue.number, IssueUrl: issue.html_url, SituacaoWheelSys: '', Comentarios: 0 };
+        let r = row || pvNovaLinha(ficha['Matrícula'], issue);
         pvApply(r, ficha, marc, false);
         if (com.trim()) r.Comentarios = (r.Comentarios || 0) + 1;
         const fase = r.Concluido ? 'concluído' : `fase ${r.EtapaAtual}`;
@@ -2539,6 +2601,89 @@
       try { await gh(`repos/${PV_REPO}`); (pvEl('pv-rem').checked ? localStorage : sessionStorage).setItem('pv_code', t); pvEl('pv-tok').value = ''; m.textContent = ''; pvEl('pv-auth').close(); await pvLoadLive(); if (pvEl('pv-dlg').open && pvCur && pvCur.row) pvOpen(pvCur.row); }
       catch (e) { pvAuth.tok = ''; m.className = 'pv-msg err'; m.textContent = (/^401/.test(e.message) ? 'Código inválido.' : 'Não foi possível entrar (' + e.message + ').'); }
     });
+    // ---- Pré-venda ----
+    const prMsg = (t, cls) => { const m = pvEl('pr-dlg-m'); m.className = 'pv-msg' + (cls ? ' ' + cls : ''); m.textContent = t; };
+    const prBtn = (txt, cls, fn) => { const b = mk('button', 'pv-btn' + (cls ? ' ' + cls : ''), txt); b.type = 'button'; b.addEventListener('click', () => fn(b)); return b; };
+    const prRun = async (fn, ok) => { // grava, com os botões bloqueados para não gravar duas vezes
+      const bs = [...pvEl('pr-acts').querySelectorAll('button')]; bs.forEach((b) => { b.disabled = true; }); prMsg('A gravar…');
+      try { await fn(); prMsg(ok, 'ok'); drawProcesso(); setTimeout(() => pvEl('pr-dlg').close(), 700); }
+      catch (e) { prMsg('Não gravou: ' + e.message, 'err'); bs.forEach((b) => { b.disabled = false; }); }
+    };
+    const prDrop = (row) => { const l = prRows(), i = l.indexOf(row); if (i >= 0) l.splice(i, 1); };
+    function prOpen(row) {
+      const dlg = pvEl('pr-dlg'), b = pvEl('pr-dlg-b'), acts = pvEl('pr-acts'), ro = !pvAuth.tok; let sel = null;
+      pvEl('pr-dlg-t').textContent = row ? `Pré-venda · ${row.Plate}` : 'Nova pré-venda'; prMsg(''); b.replaceChildren(); acts.replaceChildren();
+      const f = (row && row.ficha) || (row ? { 'Matrícula': row.Plate, 'Marca e modelo': row.Modelo, 'Locadora / financeira': row.Locadora, 'Entrega prevista': pvDate(row.EntregaPrevista) } : {});
+      if (row) {
+        b.appendChild(mk('p', 'fx-note', [row.Modelo, row.SituacaoWheelSys, row.LocalizacaoWheelSys].filter(Boolean).join(' · ')));
+        if (pvDefleet(row.SituacaoWheelSys)) { const s = mk('div', 'pv-flags'); const t = mk('span', null, 'Já em defleet: pode passar a processo de venda'); t.style.color = 'var(--color-ok)'; s.appendChild(t); b.appendChild(s); }
+      } else { // escolha manual: só viaturas em aluguer, sem processo nem pré-venda
+        const d = dash.data('processo_venda'), fr = dash.data('frota');
+        const usadas = new Set([...(d.status === 'ok' ? d.data : []), ...prRows()].map((r) => r.Plate));
+        const alug = (fr.status === 'ok' ? fr.data : []).filter((r) => /^Rented/.test(r.Situacao || '') && !usadas.has(r.Plate)).sort((x, y) => x.Plate.localeCompare(y.Plate));
+        const q = mk('input', 'pv-in'); q.type = 'search'; q.id = 'pr-q'; q.placeholder = 'Procurar matrícula, modelo ou localização'; q.setAttribute('aria-label', 'Procurar viatura em aluguer');
+        const box = mk('div', 'pr-pick'); const h = mk('h3');
+        const draw = () => {
+          const t = q.value.trim().toLowerCase(), tp = t.replace(/[^a-z0-9]/g, '');
+          const l = alug.filter((r) => !t || `${r.Plate} ${r.Make || ''} ${r.Model || ''} ${r.Localizacao || ''}`.toLowerCase().includes(t) || (tp && r.Plate.toLowerCase().replace(/-/g, '').includes(tp)));
+          h.textContent = `Escolha a viatura · ${l.length} em aluguer`;
+          box.replaceChildren(...(l.length ? l.map((r) => { const o = mk('button'); o.type = 'button'; o.setAttribute('aria-pressed', String(sel === r)); o.append(mk('b', null, r.Plate), mk('span', null, [[r.Make, r.Model].filter(Boolean).join(' '), r.Localizacao].filter(Boolean).join(' · ')));
+            o.addEventListener('click', () => { sel = r; box.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === o))); prMsg(`${r.Plate} escolhida`); }); return o; }) : [mk('p', 'fx-note', 'Nenhuma viatura em aluguer com esta procura.')]));
+        };
+        q.addEventListener('input', draw); draw();
+        const s = mk('section'); s.append(h, q, box); q.style.cssText = 'width:100%;box-sizing:border-box;margin-bottom:6px'; b.appendChild(s);
+      }
+      const g = mk('div', 'pv-grid');
+      [['Cliente (Sales Contract)', 'Cliente previsto', 'text'], ['Comercial', 'Comercial', 'text'], ['Entrega prevista', 'Entrega prevista', 'date']].forEach(([c, lab, type]) => {
+        if (ro && c !== 'Entrega prevista') return;
+        const l = mk('label', null, lab), i = mk('input', 'pv-in'); i.type = type; i.dataset.p = c; i.disabled = ro; i.value = type === 'date' ? pvIso(f[c]) : (f[c] || ''); l.appendChild(i); g.appendChild(l);
+      });
+      b.appendChild(g);
+      const ler = () => { const o = { ...f }; g.querySelectorAll('[data-p]').forEach((i) => { o[i.dataset.p] = i.type === 'date' ? pvDate(i.value) : i.value.trim(); }); return o; };
+      const titulo = (o) => [o['Matrícula'], o['Marca e modelo'], o['Cliente (Sales Contract)']].filter(Boolean).join(' · ');
+      const url = row && `repos/${PV_REPO}/issues/${row.Issue}`;
+      const aberta = async () => { if (!prIs(await gh(url))) throw new Error('já não está em pré-venda. Atualize a página.'); };
+      if (ro) acts.append(prBtn('✎ Entrar para editar', 'pri', () => { if (pvGoEdit()) return; dlg.close(); pvEl('pv-auth').showModal(); }));
+      else if (!row) acts.append(prBtn('Colocar em pré-venda', 'pri', () => {
+        if (!sel) { prMsg('Escolha uma viatura da lista.', 'err'); return; }
+        prRun(async () => {
+          await pvWs(); const o = { ...ler(), 'Matrícula': sel.Plate, 'Marca e modelo': [sel.Make, sel.Model].filter(Boolean).join(' '), 'Locadora / financeira': sel.LeasingCompany || '' };
+          const ja = (await gh(`repos/${PV_REPO}/issues?state=open&labels=${encodeURIComponent(PR_LABEL)}&per_page=100`)).some((i) => prRow(i).Plate === sel.Plate);
+          if (ja) throw new Error(`${sel.Plate} já está em pré-venda.`);
+          const i = await gh(`repos/${PV_REPO}/issues`, { method: 'POST', body: JSON.stringify({ title: titulo(o), body: prBody(o), labels: [PR_LABEL] }) });
+          (window.__pv = window.__pv || {}).preVenda = [...prRows(), prWs(prRow(i))];
+        }, `${sel.Plate} em pré-venda.`);
+      }));
+      else {
+        let certo = false;
+        acts.append(prBtn('Retirar', 'bad', (bt) => { if (!certo) { certo = true; bt.textContent = 'Confirmar retirada'; return; }
+          prRun(async () => { await aberta(); await gh(url, { method: 'PATCH', body: JSON.stringify({ state: 'closed', state_reason: 'not_planned' }) }); await gh(url + '/comments', { method: 'POST', body: JSON.stringify({ body: 'Retirada da pré-venda no dashboard.' }) }); prDrop(row); }, 'Retirada da pré-venda.'); }));
+        acts.append(prBtn('Gravar', '', () => prRun(async () => { await aberta(); const o = ler(); const i = await gh(url, { method: 'PATCH', body: JSON.stringify({ title: titulo(o), body: prBody(o) }) }); Object.assign(row, prRow(i)); }, 'Gravado.')));
+        if (pvDefleet(row.SituacaoWheelSys)) acts.append(prBtn('Passar a processo de venda', 'pri', () => prRun(async () => {
+          await aberta(); const av = await pvSoDefleet(row.Plate); if (av) throw new Error(av);
+          const d = dash.data('processo_venda'); if (d.status !== 'ok' || d.data.some((r) => r.Plate === row.Plate)) throw new Error(`${row.Plate} já tem processo aberto.`);
+          const o = ler(), ficha = Object.fromEntries(PV_FICHA.filter((c) => o[c]).map((c) => [c, o[c]]));
+          const i = await gh(url, { method: 'PATCH', body: JSON.stringify({ title: titulo(o), body: pvBody('', ficha, {}), labels: ['fase 1'] }) });
+          const r = pvNovaLinha(row.Plate, i); pvApply(r, ficha, {}, false); d.data.push(r); pvLive.set(r.Plate, { issue: i, ficha, marc: {} }); prDrop(row);
+        }, 'Passou a processo de venda.')));
+      }
+      if (!dlg.open) dlg.showModal();
+    }
+    pvEl('pr-dlg-x').addEventListener('click', () => pvEl('pr-dlg').close());
+    pvEl('pr-form').addEventListener('submit', (e) => e.preventDefault());
+    pvEl('pr-new').addEventListener('click', () => { if (pvGoEdit()) return; if (!pvAuth.tok) { pvEl('pv-auth').showModal(); return; } prOpen(null); });
+    pvEl('tb-prevenda').addEventListener('click', (e) => { const tr = e.target.closest('tr[data-key]'); const r = tr && prRows().find((x) => x.Plate === tr.dataset.key); if (r) prOpen(r); });
+    function drawPre() {
+      const l = prRows().slice().sort((a, b) => (pvDefleet(b.SituacaoWheelSys) - pvDefleet(a.SituacaoWheelSys)) || String(a.EntregaPrevista || '9').localeCompare(String(b.EntregaPrevista || '9')) || a.Plate.localeCompare(b.Plate));
+      pvEl('pr-t').textContent = `Pré-venda · ${l.length}`;
+      const tb = document.querySelector('#tb-prevenda tbody'); tb.replaceChildren();
+      l.forEach((r) => {
+        const tr = mk('tr'); tr.dataset.key = r.Plate; tr.title = 'Abrir a pré-venda'; const p = tdOf(r.Plate); p.style.fontWeight = '600';
+        const w = mk('td'), df = pvDefleet(r.SituacaoWheelSys); const s = mk('span', 'fx-ctl' + (df ? ' ok' : ''), df ? 'Defleet: passar a processo' : (r.SituacaoWheelSys || '—').replace(' (XML AutoUnion)', '')); s.title = r.SituacaoWheelSys || ''; w.appendChild(s);
+        tr.append(p, tdOf(r.Modelo || ''), w, tdOf(r.LocalizacaoWheelSys || ''), tdOf(pvDate(r.Criada)), tdOf(pvDate(r.EntregaPrevista) || '—')); tb.appendChild(tr);
+      });
+      if (!l.length) { const tr = mk('tr'), td = mk('td', null, 'Nenhuma viatura em pré-venda.'); td.colSpan = 6; tr.appendChild(td); tb.appendChild(tr); }
+    }
     pvEl('pv-q').addEventListener('input', (e) => { pvF.q = e.target.value.trim().toLowerCase(); drawProcesso(); });
     pvEl('pv-kpis').addEventListener('click', (e) => { const b = e.target.closest('[data-f]'); if (!b) return; pvF.kpi = pvF.kpi === b.dataset.f ? null : b.dataset.f; drawProcesso(); });
     pvEl('tb-pvenda').addEventListener('click', (e) => { const tr = e.target.closest('tr[data-key]'); if (!tr) return; const d = dash.data('processo_venda'); const r = d.status === 'ok' && d.data.find((x) => x.Plate === tr.dataset.key); if (r) pvOpen(r); });
@@ -2553,6 +2698,7 @@
     };
 
     function drawProcesso() {
+      drawPre();
       const d = dash.data('processo_venda');
       const ok = d.status === 'ok';
       const rows = ok ? d.data : [];
@@ -2562,7 +2708,7 @@
       Object.entries(PV_KPI).forEach(([key, [, f]]) => k(key, ok ? String(rows.filter(f).length) : '—'));
       document.querySelectorAll('#pv-kpis [data-f]').forEach((b) => b.setAttribute('aria-pressed', String(pvF.kpi === b.dataset.f)));
       const take = pvEl('pv-take'); take.classList.toggle('dash-skeleton', !ok);
-      take.textContent = ok ? `${act.length} viaturas em processo · ${rows.filter(PV_KPI.rf[1]).length} com red flag` : '—';
+      take.textContent = ok ? `${act.length} viaturas em processo · ${rows.filter(PV_KPI.rf[1]).length} com red flag${prRows().length ? ` · ${prRows().length} em pré-venda` : ''}` : '—';
       // motivos
       const mot = pvEl('pv-mot'); mot.replaceChildren();
       [['RedFlags', 'r', '⚑ '], ['EmAnalise', 'a', '']].forEach(([key, cls, pre]) => {
