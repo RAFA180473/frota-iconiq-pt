@@ -295,6 +295,19 @@
   .fts-kpi .l { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
   .fts-kpi .v { font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-title); line-height: 1.15; font-variant-numeric: tabular-nums; }
   .fts-kpi .s { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+  /* Caixas clicáveis: filtram a página ou ordenam o quadro */
+  button.fx-kpi, button.fts-kpi { font: inherit; color: inherit; text-align: left; cursor: pointer; justify-content: flex-start; transition: border-color .15s, background .15s; }
+  button.fx-kpi:hover, button.fts-kpi:hover { border-color: var(--icq-green, var(--color-fg)); }
+  button.fx-kpi:focus-visible, button.fts-kpi:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+  button.fx-kpi[aria-pressed="true"], button.fts-kpi[aria-pressed="true"] { outline: 2px solid var(--icq-green, var(--color-fg)); background: rgba(0,242,215,.08); }
+  button.fts-kpi[data-metric][aria-pressed="true"] { outline: 0; background: var(--color-panel); border-color: var(--icq-green, var(--color-fg)); box-shadow: inset 0 3px 0 var(--icq-green, var(--color-fg)); } /* medida em uso, não é um filtro */
+  .fx-flash { animation: fx-flash 1.2s ease-out; }
+  @keyframes fx-flash { from { box-shadow: 0 0 0 3px var(--icq-green, currentColor); } to { box-shadow: 0 0 0 3px transparent; } }
+  @media (prefers-reduced-motion: reduce) { .fx-flash { animation: none; } }
+  button.sales-bar { font: inherit; font-size: var(--cds-font-size-caption); background: none; border: 0; border-radius: 6px; padding: 2px 4px; color: inherit; text-align: left; cursor: pointer; }
+  button.sales-bar:hover { background: var(--cds-chart-grid); }
+  button.sales-bar:focus-visible { outline: 2px solid var(--color-fg); }
+  button.sales-bar[aria-pressed="true"] { background: var(--cds-chart-grid); outline: 1px solid var(--icq-green, var(--color-fg)); font-weight: var(--cds-font-weight-medium); }
   .fts-filters { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; }
   .fts-filters input[type=search] { font: inherit; font-size: var(--cds-font-size-caption); padding: 6px 10px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-panel); color: var(--color-fg); flex: 1 1 16rem; max-width: 24rem; min-width: 0; }
   .fts-dd { position: relative; }
@@ -303,6 +316,7 @@
   .fts-dd > button:focus-visible, .fts-chip:focus-visible, .fts-clear:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 1px; }
   .fts-pop { position: absolute; z-index: 20; top: calc(100% + 4px); left: 0; min-width: 15rem; max-width: min(22rem, 90vw); max-height: 20rem; overflow: auto; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); border-radius: var(--cds-radius); box-shadow: var(--cds-shadow-popover); padding: var(--cds-pad-sm); display: flex; flex-direction: column; gap: 2px; font-size: var(--cds-font-size-caption); }
   .fts-colbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .fts-colbar[hidden] { display: none; }
   .fts-colbar .lbl { font-weight: var(--cds-font-weight-medium); color: var(--color-fg); }
   .fts-coltoggle { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; padding: 3px 10px; border: 1px solid var(--color-border-line); border-radius: 999px; }
   .fts-coltoggle:has(input:checked) { border-color: var(--icq-green, var(--color-fg)); color: var(--color-fg); }
@@ -512,15 +526,15 @@
     <p class="fx-take dash-skeleton" id="takeaway" data-source="frota">—</p>
 
     <section class="fx-kpis" id="kpis" aria-label="Indicadores" data-source="frota">
-      <div class="fx-kpi"><span class="lbl">Viaturas ativas</span><span class="val dash-skeleton" data-k="total">—</span><span class="sub">sem defleet, com os filtros</span></div>
-      <div class="fx-kpi"><span class="lbl">Taxa de ocupação</span><span class="val dash-skeleton" data-k="ocupacao">—</span><span class="sub">alugadas ÷ ativas</span></div>
-      <div class="fx-kpi"><span class="lbl">Alugadas</span><span class="val dash-skeleton" data-k="alugadas">—</span><span class="sub">Rented</span></div>
-      <div class="fx-kpi"><span class="lbl">Disponíveis</span><span class="val dash-skeleton" data-k="disponiveis">—</span><span class="sub">Available</span></div>
-      <div class="fx-kpi"><span class="lbl">Em NRT</span><span class="val dash-skeleton" data-k="nonrev">—</span><span class="sub dash-skeleton" data-k="nonrevSplit">—</span></div>
-      <div class="fx-kpi"><span class="lbl">Taxa de imobilização</span><span class="val dash-skeleton" data-k="imob">—</span><span class="sub">NRT ÷ ativas, inclui estáticas</span></div>
-      <div class="fx-kpi"><span class="lbl">Valor frota c/ IVA</span><span class="val dash-skeleton" data-k="valor">—</span><span class="sub dash-skeleton" data-k="kmMedio">—</span></div>
+      <button type="button" class="fx-kpi" data-f="all" title="Ver todas as viaturas"><span class="lbl">Viaturas ativas</span><span class="val dash-skeleton" data-k="total">—</span><span class="sub">sem defleet, com os filtros</span></button>
+      <button type="button" class="fx-kpi" data-f="grupos" title="Ordenar os grupos pela taxa de ocupação"><span class="lbl">Taxa de ocupação</span><span class="val dash-skeleton" data-k="ocupacao">—</span><span class="sub">alugadas ÷ ativas</span></button>
+      <button type="button" class="fx-kpi" data-f="alugadas" title="Filtrar as viaturas alugadas"><span class="lbl">Alugadas</span><span class="val dash-skeleton" data-k="alugadas">—</span><span class="sub">Rented</span></button>
+      <button type="button" class="fx-kpi" data-f="disponiveis" title="Filtrar as viaturas disponíveis"><span class="lbl">Disponíveis</span><span class="val dash-skeleton" data-k="disponiveis">—</span><span class="sub">Available</span></button>
+      <button type="button" class="fx-kpi" data-f="nonrev" title="Filtrar as viaturas em NRT"><span class="lbl">Em NRT</span><span class="val dash-skeleton" data-k="nonrev">—</span><span class="sub dash-skeleton" data-k="nonrevSplit">—</span></button>
+      <button type="button" class="fx-kpi" data-f="nrt" title="Abrir a análise NRT"><span class="lbl">Taxa de imobilização</span><span class="val dash-skeleton" data-k="imob">—</span><span class="sub">NRT ÷ ativas, inclui estáticas</span></button>
+      <button type="button" class="fx-kpi" data-f="valor" title="Ordenar as viaturas por valor"><span class="lbl">Valor frota c/ IVA</span><span class="val dash-skeleton" data-k="valor">—</span><span class="sub dash-skeleton" data-k="kmMedio">—</span></button>
     </section>
-    <p class="fx-hint">Clique numa barra, numa cor ou numa linha para filtrar todo o separador; volte a clicar para retirar.</p>
+    <p class="fx-hint">Clique numa caixa, numa barra, numa cor ou numa linha para filtrar todo o separador; volte a clicar para retirar.</p>
 
     <div class="fx-grid">
       <section class="fx-card" id="estado-localizacao">
@@ -608,12 +622,12 @@
     <div class="fx-filt" id="mt-filtros" aria-label="Filtros das manutenções"></div>
     <p class="fx-take dash-skeleton" id="mt-take" data-source="manutencoes">—</p>
     <section class="fx-kpis" id="mt-kpis" aria-label="Indicadores de manutenção" data-source="manutencoes">
-      <div class="fx-kpi"><span class="lbl">Manutenções a tratar</span><span class="val dash-skeleton" data-k="n">—</span><span class="sub dash-skeleton" data-k="pct">—</span></div>
-      <div class="fx-kpi"><span class="lbl">Por efetuar (vencidas)</span><span class="val dash-skeleton" data-k="venc">—</span><span class="sub dash-skeleton" data-k="vencSub">—</span></div>
-      <div class="fx-kpi"><span class="lbl">Faltam até 2 500 km</span><span class="val dash-skeleton" data-k="prox">—</span><span class="sub">a planear já</span></div>
-      <div class="fx-kpi"><span class="lbl">Disponíveis agora</span><span class="val dash-skeleton" data-k="disp">—</span><span class="sub">podem seguir já para oficina</span></div>
-      <div class="fx-kpi"><span class="lbl">Regressam em 7 dias</span><span class="val dash-skeleton" data-k="ret7">—</span><span class="sub">alugadas com check-in previsto</span></div>
-      <div class="fx-kpi"><span class="lbl">Sem manutenção registada</span><span class="val dash-skeleton" data-k="semReg">—</span><span class="sub">WheelSys sem registo da última</span></div>
+      <button type="button" class="fx-kpi" data-f="all" title="Ver todas as manutenções a tratar"><span class="lbl">Manutenções a tratar</span><span class="val dash-skeleton" data-k="n">—</span><span class="sub dash-skeleton" data-k="pct">—</span></button>
+      <button type="button" class="fx-kpi" data-f="venc" title="Filtrar as manutenções vencidas"><span class="lbl">Por efetuar (vencidas)</span><span class="val dash-skeleton" data-k="venc">—</span><span class="sub dash-skeleton" data-k="vencSub">—</span></button>
+      <button type="button" class="fx-kpi" data-f="prox" title="Filtrar as que faltam até 2 500 km"><span class="lbl">Faltam até 2 500 km</span><span class="val dash-skeleton" data-k="prox">—</span><span class="sub">a planear já</span></button>
+      <button type="button" class="fx-kpi" data-f="disp" title="Filtrar as viaturas disponíveis"><span class="lbl">Disponíveis agora</span><span class="val dash-skeleton" data-k="disp">—</span><span class="sub">podem seguir já para oficina</span></button>
+      <button type="button" class="fx-kpi" data-f="ret7" title="Filtrar as alugadas que regressam em 7 dias"><span class="lbl">Regressam em 7 dias</span><span class="val dash-skeleton" data-k="ret7">—</span><span class="sub">alugadas com check-in previsto</span></button>
+      <button type="button" class="fx-kpi" data-f="semReg" title="Filtrar as que não têm manutenção registada"><span class="lbl">Sem manutenção registada</span><span class="val dash-skeleton" data-k="semReg">—</span><span class="sub">WheelSys sem registo da última</span></button>
     </section>
     <p class="fx-hint">Fonte: Service Planner do WheelSys (viaturas ativas), atualizado todos os dias às 11h. Entram as viaturas com a manutenção vencida (km atuais acima da próxima manutenção) ou a 2 500 km ou menos dela. Quando o WheelSys não tem a última manutenção registada, a próxima fica nos 30 000 km do plano — confirme se a manutenção foi feita e registe-a no WheelSys.</p>
 
@@ -826,54 +840,8 @@
   </div>
   <div class="fx-page" id="consignacao" hidden>
     <p class="fx-hint">Consignação: viaturas que saíram do WheelSys (Vehicle List) entre 01/12 e 04/12/2026 e que não têm fatura de venda. Estão a ser validadas pelo Financeiro (Renato Santos): em processo de venda, à consignação ou congeladas. As viaturas Buy-back (rent back) ficam de fora. Valores SEM IVA, da folha do ficheiro master OpMargin.</p>
-    <section class="fx-kpis" id="cg-kpis" aria-label="Indicadores da consignação">
-      <div class="fx-kpi"><span class="lbl">Viaturas</span><span class="val" data-k="n">—</span><span class="sub">saídas do WheelSys sem fatura</span></div>
-      <div class="fx-kpi"><span class="lbl">Valor de venda SEM IVA</span><span class="val" data-k="v">—</span><span class="sub">soma do ficheiro master</span></div>
-      <div class="fx-kpi"><span class="lbl">Por validar</span><span class="val" data-k="pv">—</span><span class="sub">a aguardar o Financeiro</span></div>
-      <div class="fx-kpi"><span class="lbl">Em processo de venda</span><span class="val" data-k="ev">—</span><span class="sub">confirmadas</span></div>
-      <div class="fx-kpi"><span class="lbl">Consignação / congeladas</span><span class="val" data-k="cc">—</span><span class="sub">confirmadas</span></div>
-    </section>
-    <section class="fx-card">
-      <h2>Viaturas por locadora</h2>
-      <div class="fx-tablewrap"><table class="fx-table" id="tb-cg-loc"><thead><tr><th>Locadora</th><th class="num">Viaturas</th><th class="num">Valor SEM IVA</th></tr></thead><tbody></tbody></table></div>
-    </section>
-    <section class="fx-card">
-      <h2>Viaturas</h2>
-      <p class="fx-note"><input type="search" id="cg-q" placeholder="Procurar matrícula, modelo ou locadora" style="font:inherit;padding:4px 8px;min-width:18rem"> <span id="cg-cnt"></span></p>
-      <div class="fx-tablewrap" style="overflow-x:auto">
-        <table class="fx-table" id="tb-cg">
-          <thead><tr><th>Matrícula</th><th>Marca</th><th>Modelo</th><th>Locadora</th><th>Última situação no WheelSys</th><th>Localização</th><th class="num">Km</th><th class="num">Venda SEM IVA</th><th>Validação</th></tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
-      <p class="fx-note" id="cg-bb"></p>
-    </section>
-    <script>
-    (function () {
-      const E = (v) => v == null ? '' : new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(v);
-      const N = (v) => v == null ? '' : new Intl.NumberFormat('pt-PT').format(v);
-      const X = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-      let rows = [];
-      const draw = () => {
-        const q = (document.getElementById('cg-q').value || '').toLowerCase();
-        const f = rows.filter((r) => !q || [r.Plate, r.Make, r.Model, r.Locadora].join(' ').toLowerCase().includes(q));
-        document.querySelector('#tb-cg tbody').innerHTML = f.map((r) => `<tr><td>${X(r.Plate)}</td><td>${X(r.Make)}</td><td>${X(r.Model)}</td><td>${X(r.Locadora)}</td><td>${X(r.SituacaoWheelSys)}</td><td>${X(r.Localizacao)}</td><td class="num">${N(r.Km)}</td><td class="num">${E(r.PrecoSemIVA)}</td><td>${X(r.Validacao)}</td></tr>`).join('');
-        document.getElementById('cg-cnt').textContent = `${N(f.length)} viaturas`;
-      };
-      fetch('data/consignacao.json', { cache: 'no-store' }).then((r) => r.json()).then((j) => {
-        rows = j.rows || [];
-        const k = (n, v) => { document.querySelector(`#cg-kpis [data-k="${n}"]`).textContent = v; };
-        const cnt = (re) => rows.filter((r) => re.test(r.Validacao || '')).length;
-        k('n', N(rows.length)); k('v', E(rows.reduce((a, r) => a + (r.PrecoSemIVA || 0), 0)));
-        k('pv', N(cnt(/^Por validar/))); k('ev', N(cnt(/venda/i))); k('cc', N(cnt(/consigna|congelad/i)));
-        const by = {}; rows.forEach((r) => { const b = by[r.Locadora || '—'] ||= { n: 0, v: 0 }; b.n++; b.v += r.PrecoSemIVA || 0; });
-        document.querySelector('#tb-cg-loc tbody').innerHTML = Object.entries(by).sort((a, b) => b[1].n - a[1].n).map(([l, b]) => `<tr><td>${X(l)}</td><td class="num">${N(b.n)}</td><td class="num">${E(b.v)}</td></tr>`).join('');
-        if ((j.buyBackExcluidas || []).length) document.getElementById('cg-bb').textContent = `Excluídas por serem Buy-back: ${j.buyBackExcluidas.join(', ')}.`;
-        draw();
-      }).catch(() => { document.querySelector('#cg-kpis [data-k="n"]').textContent = 'sem dados'; });
-      document.addEventListener('input', (e) => { if (e.target && e.target.id === 'cg-q') draw(); });
-    })();
-    </script>
+    <div id="cg-root"></div>
+    <p class="fx-note" id="cg-bb"></p>
   </div>
 
   <div class="fx-page" id="nrt" hidden>
@@ -881,14 +849,14 @@
     <p class="fx-take dash-skeleton" id="nrt-take" data-source="frota">—</p>
 
     <section class="fx-kpis" id="nrt-kpis" aria-label="Indicadores NRT" data-source="frota">
-      <div class="fx-kpi"><span class="lbl">NRT em acompanhamento</span><span class="val dash-skeleton" data-k="n">—</span><span class="sub dash-skeleton" data-k="pct">—</span></div>
-      <div class="fx-kpi"><span class="lbl">Média de dias imobilizada</span><span class="val dash-skeleton" data-k="media">—</span><span class="sub dash-skeleton" data-k="mediana">—</span></div>
-      <div class="fx-kpi"><span class="lbl">Prazo ultrapassado</span><span class="val dash-skeleton" data-k="late">—</span><span class="sub dash-skeleton" data-k="lateSub">—</span></div>
-      <div class="fx-kpi"><span class="lbl">Mais de 30 dias</span><span class="val dash-skeleton" data-k="m30">—</span><span class="sub">imobilizadas há mais de um mês</span></div>
-      <div class="fx-kpi"><span class="lbl">Sem atualização +7 dias</span><span class="val dash-skeleton" data-k="stale">—</span><span class="sub">processo sem alterações no WheelSys</span></div>
-      <div class="fx-kpi"><span class="lbl">Sem observações</span><span class="val dash-skeleton" data-k="semObs">—</span><span class="sub">campo Remarks do NRT vazio</span></div>
-      <div class="fx-kpi"><span class="lbl">Sem fornecedor</span><span class="val dash-skeleton" data-k="semForn">—</span><span class="sub">Maintenance Supplier vazio</span></div>
-      <div class="fx-kpi"><span class="lbl">Valor imobilizado c/ IVA</span><span class="val dash-skeleton" data-k="valor">—</span><span class="sub">valor de venda das viaturas em acompanhamento</span></div>
+      <button type="button" class="fx-kpi" data-f="all" title="Ver todos os NRT em acompanhamento"><span class="lbl">NRT em acompanhamento</span><span class="val dash-skeleton" data-k="n">—</span><span class="sub dash-skeleton" data-k="pct">—</span></button>
+      <button type="button" class="fx-kpi" data-f="dias" title="Ordenar o quadro pelos dias imobilizada"><span class="lbl">Média de dias imobilizada</span><span class="val dash-skeleton" data-k="media">—</span><span class="sub dash-skeleton" data-k="mediana">—</span></button>
+      <button type="button" class="fx-kpi" data-f="late" title="Filtrar os que têm o prazo ultrapassado"><span class="lbl">Prazo ultrapassado</span><span class="val dash-skeleton" data-k="late">—</span><span class="sub dash-skeleton" data-k="lateSub">—</span></button>
+      <button type="button" class="fx-kpi" data-f="m30" title="Filtrar os que estão há mais de 30 dias"><span class="lbl">Mais de 30 dias</span><span class="val dash-skeleton" data-k="m30">—</span><span class="sub">imobilizadas há mais de um mês</span></button>
+      <button type="button" class="fx-kpi" data-f="stale" title="Filtrar os que estão sem atualização há mais de 7 dias"><span class="lbl">Sem atualização +7 dias</span><span class="val dash-skeleton" data-k="stale">—</span><span class="sub">processo sem alterações no WheelSys</span></button>
+      <button type="button" class="fx-kpi" data-f="semObs" title="Filtrar os que não têm observações"><span class="lbl">Sem observações</span><span class="val dash-skeleton" data-k="semObs">—</span><span class="sub">campo Remarks do NRT vazio</span></button>
+      <button type="button" class="fx-kpi" data-f="semForn" title="Filtrar os que não têm fornecedor"><span class="lbl">Sem fornecedor</span><span class="val dash-skeleton" data-k="semForn">—</span><span class="sub">Maintenance Supplier vazio</span></button>
+      <button type="button" class="fx-kpi" data-f="valor" title="Ordenar o quadro pelo valor"><span class="lbl">Valor imobilizado c/ IVA</span><span class="val dash-skeleton" data-k="valor">—</span><span class="sub">valor de venda das viaturas em acompanhamento</span></button>
     </section>
     <p class="fx-hint">Análise só dos NRT de Manutenção, Colisão, Avaria/Garantia, Venda/Devolução, Quebra de vidros e pneus, Assistência em viagem e Peritagem. Os restantes são imobilizações estáticas de uso interno: contam na taxa de imobilização e de ocupação, mas ficam no quadro próprio no fim da página. Dados do WheelSys (Vehicle List e Non Revenue Tickets), atualizados todos os dias às 11h; os dias sem atualização contam a partir de 18/10/2026.</p>
 
@@ -960,6 +928,7 @@
             <th data-field="NRTNotaViatura"><button type="button">Nota da viatura</button></th>
             <th data-field="Ownership"><button type="button">Contrato</button></th>
             <th class="num" data-field="Mileage"><button type="button">Km</button></th>
+            <th class="num" data-field="ValorComIVA"><button type="button">Valor c/ IVA</button></th>
           </tr></thead>
           <tbody></tbody>
         </table>
@@ -968,10 +937,10 @@
 
     <h2 class="fx-sub-h" id="nrt-estaticas-h">Imobilizações estáticas · uso interno</h2>
     <section class="fx-kpis" id="nrt-est-kpis" aria-label="Indicadores das imobilizações estáticas" data-source="frota">
-      <div class="fx-kpi"><span class="lbl">Viaturas estáticas</span><span class="val dash-skeleton" data-k="n">—</span><span class="sub dash-skeleton" data-k="pct">—</span></div>
-      <div class="fx-kpi"><span class="lbl">Taxa de imobilização total</span><span class="val dash-skeleton" data-k="imob">—</span><span class="sub">todos os NRT ÷ frota ativa</span></div>
-      <div class="fx-kpi"><span class="lbl">Taxa de ocupação</span><span class="val dash-skeleton" data-k="ocup">—</span><span class="sub">alugadas ÷ frota ativa</span></div>
-      <div class="fx-kpi"><span class="lbl">Média de dias</span><span class="val dash-skeleton" data-k="media">—</span><span class="sub">desde o início do NRT</span></div>
+      <button type="button" class="fx-kpi" data-f="quadro" title="Ver o quadro de estáticas"><span class="lbl">Viaturas estáticas</span><span class="val dash-skeleton" data-k="n">—</span><span class="sub dash-skeleton" data-k="pct">—</span></button>
+      <button type="button" class="fx-kpi" data-f="frota-nrt" title="Ver todas as viaturas em NRT na Frota ativa"><span class="lbl">Taxa de imobilização total</span><span class="val dash-skeleton" data-k="imob">—</span><span class="sub">todos os NRT ÷ frota ativa</span></button>
+      <button type="button" class="fx-kpi" data-f="frota-alug" title="Ver as viaturas alugadas na Frota ativa"><span class="lbl">Taxa de ocupação</span><span class="val dash-skeleton" data-k="ocup">—</span><span class="sub">alugadas ÷ frota ativa</span></button>
+      <button type="button" class="fx-kpi" data-f="dias" title="Ordenar o quadro pelos dias"><span class="lbl">Média de dias</span><span class="val dash-skeleton" data-k="media">—</span><span class="sub">desde o início do NRT</span></button>
     </section>
     <section class="fx-card" id="quadro-estaticas">
       <h2>Quadro de imobilizações estáticas</h2>
@@ -1081,7 +1050,7 @@
     const BREAK = opts.breaks || BASE_BREAK;
     const VK = opts.valueKey || 'ValorComIVA';
     const OPTIONAL = opts.optional || ['VIN', 'Ownership', 'Category', 'CarGroup', 'Seats', 'FirstLicense', 'CO2', 'CC', 'Fuel'];
-    const st = { rows: [], sel: {}, range: {}, q: '', sortK: opts.sortK || 'Plate', sortD: opts.sortD || 1, hide: new Set(OPTIONAL), pick: new Set() };
+    const st = { rows: [], sel: {}, range: {}, pred: {}, metric: null, q: '', sortK: opts.sortK || 'Plate', sortD: opts.sortD || 1, hide: new Set(OPTIONAL), pick: new Set() };
     const vis = () => COLS.filter((c) => !st.hide.has(c.k));
     root.classList.add('fts');
     root.replaceChildren();
@@ -1099,8 +1068,25 @@
 
     const kpis = el('div', 'fts-kpis');
     const K = {};
-    (opts.kpis ? opts.kpis.map((x) => [x.id, x.l]) : [['n', 'Viaturas'], ['sum', 'Valor de venda total'], ['avg', 'Valor de venda médio'], ['km', 'Kms médios']]).forEach(([id, l]) => {
-      const b = el('div', 'fts-kpi'); b.append(el('span', 'l', l)); K[id] = el('span', 'v', '—'); b.append(K[id]); K[id + 's'] = el('span', 's', ''); b.append(K[id + 's']); kpis.append(b);
+    // Caixas: "filter" filtra a lista; "col" passa os gráficos de repartição para essa medida e ordena a lista por ela; sem nenhum dos dois, mostra o n.º de viaturas
+    const BOXES = opts.kpis || [
+      { id: 'n', l: 'Viaturas' }, { id: 'sum', l: 'Valor de venda total', col: 'ValorComIVA' },
+      { id: 'avg', l: 'Valor de venda médio', col: 'ValorComIVA', agg: 'avg' }, { id: 'km', l: 'Kms médios', col: 'Mileage', agg: 'avg', pos: true },
+    ];
+    st.metric = (BOXES.find((x) => x.col === VK && x.agg !== 'avg') || BOXES[0]).id;
+    const low = (t) => t.toLowerCase().replace(/sem iva/g, 'SEM IVA');
+    const boxTitle = (x) => x.filter ? `Filtrar: ${x.l}` : x.col ? `Ver as repartições por ${low(x.l)} e ordenar a lista` : 'Ver as repartições por número de viaturas';
+    const kBtn = {};
+    BOXES.forEach((x) => {
+      const { id, l } = x;
+      const b = el('button', 'fts-kpi'); b.type = 'button'; b.dataset.f = id; if (!x.filter) b.dataset.metric = ''; b.title = boxTitle(x); kBtn[id] = b;
+      b.addEventListener('click', () => {
+        if (x.filter) { if (st.pred.box && st.pred.box.id === id) delete st.pred.box; else st.pred.box = { id, l, fn: x.filter }; render(); return; }
+        if (x.col) { st.sortD = st.metric === id && st.sortK === x.col ? -st.sortD : -1; if (st.hide.has(x.col)) { st.hide.delete(x.col); const cb = root.querySelector(`#${opts.idp || 'fts'}-col-${x.col}`); if (cb) cb.checked = true; buildHead(); } st.sortK = x.col; }
+        else delete st.pred.box;
+        st.metric = id; render();
+      });
+      b.append(el('span', 'l', l)); K[id] = el('span', 'v', '—'); b.append(K[id]); K[id + 's'] = el('span', 's', ''); b.append(K[id + 's']); kpis.append(b);
     });
     if (opts.markSource) kpis.dataset.source = opts.markSource;
 
@@ -1126,9 +1112,9 @@
 
     const chips = el('div', 'fts-chips');
     const grid = el('div', 'fts-grid');
-    const cards = {};
+    const cards = {}; const notes = [];
     BREAK.forEach(([k, t]) => {
-      const c = el('section', 'fts-card'); c.append(el('h3', null, t)); c.append(el('p', 'n', opts.breakNote || 'Viaturas e valor de venda. Clique para filtrar.'));
+      const c = el('section', 'fts-card'); c.append(el('h3', null, t)); const note = el('p', 'n'); c.append(note); notes.push(note);
       const bars = el('div', 'fts-bars'); c.append(bars); grid.append(c); cards[k] = bars;
       if (opts.markSource) c.dataset.source = opts.markSource;
     });
@@ -1208,11 +1194,12 @@
     tbox.addEventListener('scroll', () => { if (openDd && hdds[openDd.c.k] === openDd.d) closeAll(); });
     window.addEventListener('resize', () => { if (openDd && openDd.d.pop.classList.contains('fts-hpop')) place(openDd.d); });
 
-    clear.addEventListener('click', () => { st.sel = {}; st.range = {}; st.q = ''; search.value = ''; closeAll(); render(); });
+    clear.addEventListener('click', () => { st.sel = {}; st.range = {}; st.pred = {}; st.q = ''; search.value = ''; closeAll(); render(); });
 
     const valOf = (c, r) => { const v = r[c.k]; return v == null || v === '' ? '(vazio)' : String(v); };
     function passes(r, skip) {
       if (st.q && skip !== '__q') { const s = (opts.searchKeys || ['Plate', 'VIN', 'Model']).map((k) => r[k] ?? '').join(' ').toLowerCase(); if (!s.includes(st.q)) return false; }
+      for (const k of Object.keys(st.pred)) if (k !== skip && !st.pred[k].fn(r)) return false;
       for (const c of COLS) {
         if (c.k === skip) continue;
         const s = st.sel[c.k]; if (s && s.size && !s.has(valOf(c, r))) return false;
@@ -1285,24 +1272,35 @@
         if (g) { const f = (v) => v == null ? '…' : c.t === 'date' ? dfmt(v) : c.eur ? eur(v) : nf.format(v); out.push([`${c.l}: ${f(g.min)} – ${f(g.max)}`, () => { delete st.range[c.k]; }]); }
         if (dds[c.k]) dds[c.k].b.dataset.active = String(!!((s && s.size) || g));
       });
+      Object.entries(st.pred).forEach(([k, p]) => out.push([p.l, () => { delete st.pred[k]; }]));
       if (st.q) out.push([`Procura: ${st.q}`, () => { st.q = ''; search.value = ''; }]);
       chips.replaceChildren(...out.map(([t, fn]) => { const b = el('button', 'fts-chip', t + ' ×'); b.type = 'button'; b.addEventListener('click', () => { fn(); render(); }); return b; }));
       clear.hidden = !out.length;
     }
 
-    function renderBreaks(rows) {
+    function renderBreaks() {
+      const box = BOXES.find((x) => x.id === st.metric), mc = box.col ? COLS.find((x) => x.k === box.col) : null;
+      const avg = box.agg === 'avg';
+      const fmt = (v, full) => v == null ? '—' : mc.eur ? (full ? eur(v) : eurC(v)) : `${(mc.dec ? nf1 : nf).format(v)}${mc.unit ? ' ' + mc.unit : ''}`;
+      notes.forEach((p) => { p.textContent = `${mc ? `Viaturas e ${low(box.l)}` : 'Número de viaturas'}. Clique para filtrar.`; });
       BREAK.forEach(([k], i) => {
         const c = COLS.find((x) => x.k === k);
         const m = new Map();
-        rows.forEach((r) => { const v = valOf(c, r); const o = m.get(v) || { n: 0, s: 0 }; o.n++; o.s += Number(r[VK]) || 0; m.set(v, o); });
-        const items = [...m.entries()].sort((a, b) => b[1].s - a[1].s);
-        const max = Math.max(1, ...items.map(([, o]) => o.s));
+        st.rows.forEach((r) => {
+          if (!passes(r, k)) return;
+          const v = valOf(c, r); const o = m.get(v) || { n: 0, s: 0, ns: 0 }; o.n++;
+          if (mc && r[mc.k] != null && r[mc.k] !== '' && !(box.pos && !(Number(r[mc.k]) > 0))) { o.s += Number(r[mc.k]) || 0; o.ns++; }
+          m.set(v, o);
+        });
+        m.forEach((o) => { o.v = !mc ? o.n : !o.ns ? null : avg ? o.s / o.ns : o.s; });
+        const items = [...m.entries()].sort((a, b) => (b[1].v ?? -Infinity) - (a[1].v ?? -Infinity) || b[1].n - a[1].n);
+        const max = Math.max(mc ? 0 : 1, ...items.map(([, o]) => Math.abs(o.v || 0))) || 1;
         const sel = st.sel[k] || new Set();
         cards[k].replaceChildren(...(items.length ? items.map(([v, o]) => {
           const b = el('button', 'fts-bar'); b.type = 'button'; b.setAttribute('aria-pressed', String(sel.has(v)));
-          b.title = `${v}: ${nf.format(o.n)} viaturas · ${eur(o.s)}`;
-          const bar = el('span', 'b'); const fill = el('i'); fill.style.width = `${(o.s / max) * 100}%`; fill.style.background = colors[i % colors.length]; bar.append(fill);
-          b.append(el('span', 't', v), bar, el('span', 'v', `${nf.format(o.n)} · ${eurC(o.s)}`));
+          b.title = `${v}: ${nf.format(o.n)} viaturas${mc ? ` · ${fmt(o.v, true)}` : ''}`;
+          const bar = el('span', 'b'); const fill = el('i'); fill.style.width = `${(Math.abs(o.v || 0) / max) * 100}%`; fill.style.background = o.v < 0 ? 'var(--color-bad, #e5484d)' : colors[i % colors.length]; bar.append(fill);
+          b.append(el('span', 't', v), bar, el('span', 'v', mc ? `${nf.format(o.n)} · ${fmt(o.v)}` : nf.format(o.n)));
           b.addEventListener('click', () => { const s = st.sel[k] || new Set(); if (s.has(v)) s.delete(v); else s.add(v); st.sel[k] = s; render(); });
           return b;
         }) : [el('p', 'n', 'Sem viaturas com estes filtros.')]));
@@ -1475,6 +1473,7 @@
     aApp.addEventListener('click', () => { copyTable(); });
     aWa.addEventListener('click', (e) => { if (nifClean() && !nifValid(nifClean())) { bNote.textContent = 'Atenção: o NIF não parece válido. A mensagem segue na mesma; confirme antes de enviar.'; } });
     block.hidden = true;
+    colbar.hidden = !OPTIONAL.length;
     root.append(top, kpis, filters, chips, ...(opts.extra ? [opts.extra] : []), grid, count, colbar, ...(opts.block === false ? [] : [block]), tbox);
 
     function render() {
@@ -1482,11 +1481,13 @@
       const sum = rows.reduce((a, r) => a + (Number(r.ValorComIVA) || 0), 0);
       const km = rows.filter((r) => Number(r.Mileage) > 0);
       const tot = st.rows.length;
+      BOXES.forEach((x) => kBtn[x.id].setAttribute('aria-pressed', String(x.filter ? !!st.pred.box && st.pred.box.id === x.id : st.metric === x.id)));
       if (opts.kpis) {
-        opts.kpis.forEach((x) => { const [v, s2] = x.v(rows, tot, { nf, nf1, eur, eurC }); K[x.id].textContent = v; K[x.id + 's'].textContent = s2 || ''; });
+        const base = st.rows.filter((r) => passes(r, 'box')); // contagens das caixas de filtro: não mudam com a caixa escolhida
+        opts.kpis.forEach((x) => { const [v, s2] = x.v(x.filter ? base.filter(x.filter) : rows, tot, { nf, nf1, eur, eurC }); K[x.id].textContent = v; K[x.id + 's'].textContent = s2 || ''; });
         count.textContent = rows.length === tot ? `${nf.format(tot)} viaturas` : `${nf.format(rows.length)} de ${nf.format(tot)} viaturas com os filtros aplicados`;
-        renderChips(); renderBreaks(rows); renderHeadLabels();
-        if (opts.onRender) { try { opts.onRender(rows); } catch (e) { console.error(e); } }
+        renderChips(); renderBreaks(); renderHeadLabels();
+        if (opts.onRender) { try { opts.onRender(rows, api); } catch (e) { console.error(e); } }
         if (openDd) fillPop(openDd.c, openDd.d);
         return;
       }
@@ -1495,7 +1496,7 @@
       K.avg.textContent = rows.length ? eur(sum / rows.length).replace(/,\d\d(?=\s?€)/, '') : '—'; K.avgs.textContent = 'por viatura';
       K.km.textContent = km.length ? nf.format(km.reduce((a, r) => a + Number(r.Mileage), 0) / km.length) : '—'; K.kms.textContent = 'kms por viatura';
       count.textContent = rows.length === tot ? `${nf.format(tot)} viaturas` : `${nf.format(rows.length)} de ${nf.format(tot)} viaturas com os filtros aplicados`;
-      renderChips(); renderBreaks(rows);
+      renderChips(); renderBreaks();
       renderHeadLabels();
       if (openDd) fillPop(openDd.c, openDd.d);
     }
@@ -1506,6 +1507,14 @@
       window.toXlsx(opts.csvName || 'fleet_to_sell', V.map((c) => c.l), rows.map((r) => V.map((c) => c.t === 'date' ? dfmt(String(r[c.k] || '')) : (c.num || c.eur) && r[c.k] != null && r[c.k] !== '' && Number.isFinite(Number(r[c.k])) ? Number(r[c.k]) : (r[c.k] == null ? '' : r[c.k]))));
     }
 
+    // Para os gráficos extra: linhas sem o próprio filtro, e escolha por valor de coluna ou por condição
+    const api = {
+      rowsFor: (k) => st.rows.filter((r) => passes(r, k)),
+      isSel: (k, v) => !!(st.sel[k] && st.sel[k].has(v)),
+      toggle(k, v) { const s = st.sel[k] || new Set(); if (s.has(v)) s.delete(v); else s.add(v); st.sel[k] = s; render(); },
+      isPred: (k, id) => !!(st.pred[k] && st.pred[k].id === id),
+      togglePred(k, id, l, fn) { if (api.isPred(k, id)) delete st.pred[k]; else st.pred[k] = { id, l, fn }; render(); },
+    };
     return {
       setRows(rows) { st.rows = rows || []; render(); },
       redraw() { render(); },
@@ -1633,20 +1642,22 @@
     };
     const curLocOrNull = () => dash.params().loc || null;
 
-    function makeFilter(bar, dims, onChange) {
+    function makeFilter(bar, dims, onChange, boxes = {}) {
+      let box = null; // caixa (KPI) escolhida: uma de cada vez
       const st = Object.fromEntries(dims.map((k) => [k, new Set()]));
       let all = [];
       let open = null;
       const passes = (r, skip) => {
         if (skip !== 'loc') { const l = curLocOrNull(); if (l && r.Localizacao !== l) return false; }
         for (const k of dims) { if (k === skip || !st[k].size) continue; if (!st[k].has(DIMS[k].get(r))) return false; }
+        if (box && skip !== 'box' && !boxes[box][1](r)) return false;
         return true;
       };
       const filtered = (skip) => all.filter((r) => passes(r, skip));
       const ddWrap = mk('div', 'fx-filt-dds');
       const chips = mk('div', 'fts-chips');
       const clear = mk('button', 'fts-clear', 'Limpar filtros'); clear.type = 'button';
-      clear.addEventListener('click', () => { dims.forEach((k) => st[k].clear()); if (curLocOrNull()) dash.setParams({ loc: null }); else onChange(); });
+      clear.addEventListener('click', () => { dims.forEach((k) => st[k].clear()); box = null; if (curLocOrNull()) dash.setParams({ loc: null }); else onChange(); });
       bar.replaceChildren(mk('span', 'lbl', 'Filtros'), ddWrap, chips, clear);
       const dds = {};
       function closeAll() { Object.values(dds).forEach((d) => { d.pop.hidden = true; d.b.setAttribute('aria-expanded', 'false'); }); open = null; }
@@ -1708,6 +1719,7 @@
         const l = curLocOrNull();
         if (l) out.push([`Localização: ${l.replace(' Aeroporto', '')}`, () => dash.setParams({ loc: null })]);
         dims.forEach((k) => st[k].forEach((v) => out.push([`${DIMS[k].l}: ${v}`, () => { st[k].delete(v); onChange(); }])));
+        if (box) out.push([boxes[box][0], () => { box = null; onChange(); }]);
         chips.replaceChildren(...out.map(([t, fn]) => { const c = mk('button', 'fts-chip', `${t} ×`); c.type = 'button'; c.setAttribute('aria-label', `Retirar filtro ${t}`); c.addEventListener('click', fn); return c; }));
         clear.hidden = !out.length;
         if (open && dds[open].drawList) dds[open].drawList();
@@ -1716,7 +1728,10 @@
         st, filtered, render,
         set(rows) { all = rows; },
         toggle(k, v) { if (st[k].has(v)) st[k].delete(v); else st[k].add(v); onChange(); },
-        active: () => !!curLocOrNull() || dims.some((k) => st[k].size > 0),
+        box: () => box,
+        toggleBox(k) { box = box === k ? null : k; onChange(); },
+        showBox(k) { dims.forEach((d) => st[d].clear()); box = k; }, // só esta caixa, sem outros filtros
+        active: () => !!curLocOrNull() || !!box || dims.some((k) => st[k].size > 0),
       };
     }
 
@@ -1747,6 +1762,21 @@
       const v = vals ? vals[e.dataset.k] : null;
       e.textContent = v == null ? (status === 'error' ? 'Failed to load' : '—') : v;
     });
+    const goTo = (id) => { // leva ao quadro e assinala-o
+      const e = document.getElementById(id); if (!e) return;
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      e.style.scrollMarginTop = 'calc(var(--tabs-h, 44px) + 8px)';
+      e.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+      e.classList.remove('fx-flash'); void e.offsetWidth; e.classList.add('fx-flash');
+    };
+    const sortTo = (state, key, draw, id) => { state.dir = state.key === key ? -state.dir : -1; state.key = key; draw(); goTo(id); };
+    // Caixas: "all" retira a caixa escolhida, as de "acts" ordenam ou abrem outro quadro, as restantes filtram
+    const onBoxes = (id, F, acts = {}) => document.getElementById(id).addEventListener('click', (ev) => {
+      const b = ev.target.closest('[data-f]'); if (!b) return;
+      const f = b.dataset.f;
+      if (acts[f]) acts[f](); else if (f === 'all') { if (F.box()) F.toggleBox(F.box()); } else F.toggleBox(f);
+    });
+    const markBoxes = (id, F, boxes) => document.querySelectorAll(`#${id} [data-f]`).forEach((b) => { if (boxes[b.dataset.f]) b.setAttribute('aria-pressed', String(F.box() === b.dataset.f)); });
     const sortRows = (rows, key, dir, nums) => rows.sort((a, b) => {
       if (nums.includes(key)) {
         const x = a[key] == null || a[key] === '' ? null : Number(a[key]), y = b[key] == null || b[key] === '' ? null : Number(b[key]);
@@ -1766,7 +1796,12 @@
     const tdOf = (txt, cls) => { const td = mk('td', cls, txt == null ? '' : String(txt)); return td; };
 
     // ---------- Frota ativa ----------
-    const FF = makeFilter(document.getElementById('fa-filtros'), ['Estado', 'MotivoNR', 'Make', 'CarGroup', 'Ownership', 'Fuel', 'KmFaixa'], () => redraw());
+    const FBOX = {
+      alugadas: ['Alugadas', (r) => r.Estado === 'Alugada'],
+      disponiveis: ['Disponíveis', (r) => r.Estado === 'Disponível'],
+      nonrev: ['Em NRT', (r) => r.Estado === 'Non Revenue'],
+    };
+    const FF = makeFilter(document.getElementById('fa-filtros'), ['Estado', 'MotivoNR', 'Make', 'CarGroup', 'Ownership', 'Fuel', 'KmFaixa'], () => redraw(), FBOX);
     const vt = document.getElementById('tb-v');
     const vSort = { key: 'Plate', dir: 1, nums: ['Mileage', 'ValorComIVA'] };
     const gt = document.getElementById('tb-group');
@@ -1776,6 +1811,11 @@
     document.getElementById('q').addEventListener('input', () => drawFrota());
     sortable(vt, vSort, () => drawFrota());
     sortable(gt, gSort, () => drawFrota());
+    onBoxes('kpis', FF, {
+      grupos: () => sortTo(gSort, 'ocupacao', drawFrota, 'grupos'),
+      valor: () => sortTo(vSort, 'ValorComIVA', drawFrota, 'viaturas'),
+      nrt: () => { showTab('nrt', true); scrollTo({ top: 0 }); },
+    });
     gt.querySelector('tbody').addEventListener('click', (ev) => { const tr = ev.target.closest('tr[data-g]'); if (tr) FF.toggle('CarGroup', tr.dataset.g); });
 
     function drawFrota() {
@@ -1795,12 +1835,16 @@
       }
       const rows = FF.filtered();
       const o = countBy(rows, () => 'all')[0] || { n: 0, alugadas: 0, disponiveis: 0, nonrev: 0, valor: 0 };
+      // As contagens não mudam com a caixa escolhida, para se poder passar de uma para outra; valor e km seguem-na
+      const base = FF.filtered('box');
+      const b = countBy(base, () => 'all')[0] || { n: 0, alugadas: 0, disponiveis: 0, nonrev: 0 };
       const km = rows.map((r) => Number(r.Mileage)).filter((v) => v > 0);
+      markBoxes('kpis', FF, FBOX);
       setKpis(document.getElementById('kpis'), {
-        total: fInt(o.n), ocupacao: o.n ? fPct(o.alugadas / o.n) : null, alugadas: fInt(o.alugadas), disponiveis: fInt(o.disponiveis),
-        nonrev: fInt(o.nonrev), valor: fEur(o.valor), kmMedio: km.length ? `${fKm(d3.mean(km))} km médios` : null,
-        imob: o.n ? fPct(o.nonrev / o.n) : null,
-        nonrevSplit: (() => { const nr = rows.filter((r) => r.Estado === 'Non Revenue'); const ac = nr.filter((r) => r.NRTTipo === 'Acompanhamento').length; return `${fInt(ac)} em acompanhamento · ${fInt(nr.length - ac)} estáticas`; })(),
+        total: fInt(b.n), ocupacao: b.n ? fPct(b.alugadas / b.n) : null, alugadas: fInt(b.alugadas), disponiveis: fInt(b.disponiveis),
+        nonrev: fInt(b.nonrev), valor: fEur(o.valor), kmMedio: km.length ? `${fKm(d3.mean(km))} km médios` : null,
+        imob: b.n ? fPct(b.nonrev / b.n) : null,
+        nonrevSplit: (() => { const nr = base.filter((r) => r.Estado === 'Non Revenue'); const ac = nr.filter((r) => r.NRTTipo === 'Acompanhamento').length; return `${fInt(ac)} em acompanhamento · ${fInt(nr.length - ac)} estáticas`; })(),
       }, 'ok');
       take.classList.remove('dash-skeleton');
       take.textContent = o.n
@@ -1879,19 +1923,37 @@
     }
 
     // ---------- NRT ----------
-    const NF = makeFilter(document.getElementById('nrt-filtros'), ['Controlo', 'Motivo', 'Faixa', 'Fornecedor', 'Make', 'CarGroup', 'Ownership'], () => redraw());
+    const isLateR = (r) => r.NRTAtrasada === true || r.NRTAtrasada === 'true';
+    const NBOX = {
+      late: ['Prazo ultrapassado', isLateR],
+      m30: ['Mais de 30 dias', (r) => Number(r.DiasImobilizacao) > 30],
+      stale: ['Sem atualização +7 dias', (r) => Number(r.DiasSemAtualizacao) > 7],
+      semObs: ['Sem observações', (r) => !r.NRTObs],
+      semForn: ['Sem fornecedor', (r) => !r.NRTFornecedor],
+    };
+    const NF = makeFilter(document.getElementById('nrt-filtros'), ['Controlo', 'Motivo', 'Faixa', 'Fornecedor', 'Make', 'CarGroup', 'Ownership'], () => redraw(), NBOX);
     const FAIXA_C = ['#7fd8c9', '#3987e5', '#e0a537', '#d9614f', '#a8324a', 'var(--cds-chart-muted)'];
     const CTL_C = { 'Prazo ultrapassado': 'var(--color-bad)', 'Sem observações': 'var(--color-warn)', 'Sem atualização há mais de 7 dias': '#e0a537', 'Dentro do prazo': 'var(--color-ok)' };
     const nt = document.getElementById('tb-nrt');
     const et = document.getElementById('tb-est');
-    const nSort = { key: 'DiasImobilizacao', dir: -1, nums: ['Mileage', 'DiasImobilizacao', 'DiasPrevistos', 'DiasAtraso', 'DiasSemAtualizacao'] };
+    const nSort = { key: 'DiasImobilizacao', dir: -1, nums: ['Mileage', 'ValorComIVA', 'DiasImobilizacao', 'DiasPrevistos', 'DiasAtraso', 'DiasSemAtualizacao'] };
     const eSort = { key: 'DiasImobilizacao', dir: -1, nums: ['DiasImobilizacao'] };
-    const isLateR = (r) => r.NRTAtrasada === true || r.NRTAtrasada === 'true';
     const nInt = (v) => v == null || v === '' ? '' : fInt(Number(v));
     let nRowsShown = [];
     document.getElementById('nq').addEventListener('input', () => drawNrt());
     sortable(nt, nSort, () => drawNrt());
     sortable(et, eSort, () => drawNrt());
+    onBoxes('nrt-kpis', NF, {
+      dias: () => sortTo(nSort, 'DiasImobilizacao', drawNrt, 'quadro-nrt'),
+      valor: () => sortTo(nSort, 'ValorComIVA', drawNrt, 'quadro-nrt'),
+    });
+    const openFrota = (k) => { FF.showBox(k); showTab('frota', true); scrollTo({ top: 0 }); };
+    onBoxes('nrt-est-kpis', NF, {
+      quadro: () => goTo('quadro-estaticas'),
+      dias: () => sortTo(eSort, 'DiasImobilizacao', drawNrt, 'quadro-estaticas'),
+      'frota-nrt': () => openFrota('nonrev'),
+      'frota-alug': () => openFrota('alugadas'),
+    });
     const diasCor = (d) => FAIXA_C[Math.max(0, DIMS.Faixa.order.indexOf(faixaDias({ DiasImobilizacao: d })))];
     const diasTip = (d) => [[null, `${fInt(d.n)} viaturas`], [null, `Média: ${diasTxt(avgD(d))} imobilizada`], [null, `Máximo: ${diasTxt(d.maxd)}`], [null, `Valor c/ IVA: ${fEurFull(d.valor)}`]];
     document.getElementById('nrt-csv').addEventListener('click', () => {
@@ -1925,18 +1987,18 @@
       const ativas = all.filter((r) => !loc || r.Localizacao === loc);
       const frotaLoc = ativas.length;
       const ds = rows.filter((r) => r.DiasImobilizacao != null && r.DiasImobilizacao !== '').map((r) => Number(r.DiasImobilizacao));
-      const m30 = ds.filter((d) => d > 30).length;
       const lateR = rows.filter(isLateR);
-      const atrasoMed = lateR.length ? d3.mean(lateR, (r) => Number(r.DiasAtraso) || 0) : null;
-      const stale = rows.filter((r) => Number(r.DiasSemAtualizacao) > 7).length;
-      const semObs = rows.filter((r) => !r.NRTObs).length;
-      const semForn = rows.filter((r) => !r.NRTFornecedor).length;
+            const nBox = (list, k) => list.filter(NBOX[k][1]).length;
+      const stale = nBox(rows, 'stale'), semObs = nBox(rows, 'semObs'), semForn = nBox(rows, 'semForn');
+      const base = NF.filtered('box'); // contagens das caixas: não mudam com a caixa escolhida
+      const lateB = base.filter(isLateR);
       const valor = d3.sum(rows, (r) => Number(r.ValorComIVA) || 0);
+      markBoxes('nrt-kpis', NF, NBOX);
       setKpis(document.getElementById('nrt-kpis'), {
-        n: fInt(rows.length), pct: frotaLoc ? `${fPct(rows.length / frotaLoc)} da frota ativa${loc ? ' em ' + loc.replace(' Aeroporto', '') : ''}` : null,
+        n: fInt(base.length), pct: frotaLoc ? `${fPct(base.length / frotaLoc)} da frota ativa${loc ? ' em ' + loc.replace(' Aeroporto', '') : ''}` : null,
         media: ds.length ? diasTxt(d3.mean(ds)) : null, mediana: ds.length ? `mediana de ${diasTxt(d3.median(ds))}` : null,
-        late: fInt(lateR.length), lateSub: lateR.length ? `atraso médio de ${diasTxt(atrasoMed)}` : 'fim previsto do NRT já passou',
-        m30: fInt(m30), stale: fInt(stale), semObs: fInt(semObs), semForn: fInt(semForn), valor: fEur(valor),
+        late: fInt(lateB.length), lateSub: lateB.length ? `atraso médio de ${diasTxt(d3.mean(lateB, (r) => Number(r.DiasAtraso) || 0))}` : 'fim previsto do NRT já passou',
+        m30: fInt(nBox(base, 'm30')), stale: fInt(nBox(base, 'stale')), semObs: fInt(nBox(base, 'semObs')), semForn: fInt(nBox(base, 'semForn')), valor: fEur(valor),
       }, 'ok');
       take.classList.remove('dash-skeleton');
       const oldest = rows.slice().sort((a, b) => (Number(b.DiasImobilizacao) || 0) - (Number(a.DiasImobilizacao) || 0))[0];
@@ -2020,6 +2082,7 @@
         tr.appendChild(tdOf(r.NRTNotaViatura, 'fx-obs'));
         tr.appendChild(tdOf(r.Ownership));
         tr.appendChild(tdOf(r.Mileage == null || r.Mileage === '' ? '' : fKm(r.Mileage), 'num'));
+        tr.appendChild(tdOf(fEurFull(r.ValorComIVA), 'num'));
         return tr;
       }));
       document.getElementById('ncnt').textContent = `${fInt(tr0.length)} processos`;
@@ -2045,7 +2108,15 @@
     }
 
     // ---------- Manutenções ----------
-    const MF = makeFilter(document.getElementById('mt-filtros'), ['EstadoManut', 'FaixaManut', 'Estado', 'RegistoManut', 'Make', 'Model', 'Ownership'], () => redraw());
+    const MBOX = {
+      venc: ['Por efetuar (vencidas)', (r) => r.EstadoManut === 'Vencida'],
+      prox: ['Faltam até 2 500 km', (r) => r.EstadoManut !== 'Vencida'],
+      disp: ['Disponíveis agora', (r) => r.Estado === 'Disponível'],
+      ret7: ['Regressam em 7 dias', (r) => r.Estado === 'Alugada' && !!r.CheckInPrevisto && new Date(r.CheckInPrevisto) <= new Date(Date.now() + 7 * 864e5)],
+      semReg: ['Sem manutenção registada', (r) => r.RegistoManut !== 'Com registo'],
+    };
+    const MF = makeFilter(document.getElementById('mt-filtros'), ['EstadoManut', 'FaixaManut', 'Estado', 'RegistoManut', 'Make', 'Model', 'Ownership'], () => redraw(), MBOX);
+    onBoxes('mt-kpis', MF);
     const MT_C = ['#a8324a', '#d9614f', '#e0a537', '#f0c56a', '#3987e5'];
     const mtt = document.getElementById('tb-mt');
     const mSort = { key: 'KmRestantes', dir: 1, nums: ['Km', 'UltimaManutKm', 'ProximaManutKm', 'KmRestantes'] };
@@ -2081,15 +2152,15 @@
       const frotaN = f.status === 'ok' ? f.data.filter((r) => !loc || r.Localizacao === loc).length : 0;
       const venc = rows.filter((r) => r.EstadoManut === 'Vencida');
       const prox = rows.length - venc.length;
-      const now = new Date(); const in7 = new Date(now.getTime() + 7 * 864e5);
-      const ret7 = rows.filter((r) => r.Estado === 'Alugada' && r.CheckInPrevisto && new Date(r.CheckInPrevisto) <= in7).length;
-      const disp = rows.filter((r) => r.Estado === 'Disponível').length;
-      const semReg = rows.filter((r) => r.RegistoManut !== 'Com registo').length;
-      const atrMed = venc.length ? d3.mean(venc, (r) => Number(r.KmAtraso) || 0) : null;
+      const mBox = (list, k) => list.filter(MBOX[k][1]).length;
+      const ret7 = mBox(rows, 'ret7'), disp = mBox(rows, 'disp'), semReg = mBox(rows, 'semReg');
+      const base = MF.filtered('box'); // contagens das caixas: não mudam com a caixa escolhida
+      const vencB = base.filter(MBOX.venc[1]);
+      markBoxes('mt-kpis', MF, MBOX);
       setKpis(document.getElementById('mt-kpis'), {
-        n: fInt(rows.length), pct: frotaN ? `${fPct(rows.length / frotaN)} da frota${loc ? ' em ' + loc.replace(' Aeroporto', '') : ''}` : null,
-        venc: fInt(venc.length), vencSub: venc.length ? `atraso médio de ${kmTxt(atrMed)}` : 'km acima da próxima manutenção',
-        prox: fInt(prox), disp: fInt(disp), ret7: fInt(ret7), semReg: fInt(semReg),
+        n: fInt(base.length), pct: frotaN ? `${fPct(base.length / frotaN)} da frota${loc ? ' em ' + loc.replace(' Aeroporto', '') : ''}` : null,
+        venc: fInt(vencB.length), vencSub: vencB.length ? `atraso médio de ${kmTxt(d3.mean(vencB, (r) => Number(r.KmAtraso) || 0))}` : 'km acima da próxima manutenção',
+        prox: fInt(mBox(base, 'prox')), disp: fInt(mBox(base, 'disp')), ret7: fInt(mBox(base, 'ret7')), semReg: fInt(mBox(base, 'semReg')),
       }, 'ok');
       take.classList.remove('dash-skeleton');
       const worst = rows.slice().sort((a, b) => Number(a.KmRestantes) - Number(b.KmRestantes))[0];
@@ -2148,7 +2219,7 @@
       { k: 'VendaSemIVA', l: 'Venda SEM IVA (Salesprice net as in invoice)', t: 'range', num: true, eur: true, hl: true, foot: 'sum' },
       { k: 'DifVendaCompra', l: 'Diferença venda − compra SEM IVA', t: 'range', num: true, eur: true, neg: true, foot: 'sum' },
       { k: 'DepAcumulada', l: 'Depreciação total SEM IVA', t: 'range', num: true, eur: true, hl: true, foot: 'sum' },
-      { k: 'MesesFrota', l: 'Idade em frota (meses)', t: 'range', num: true, dec: true, foot: 'avg' },
+      { k: 'MesesFrota', l: 'Idade em frota (meses)', t: 'range', num: true, dec: true, foot: 'avg', unit: 'meses' },
       { k: 'HoldingCost', l: 'Holding cost mensal SEM IVA', t: 'range', num: true, eur: true, hl: true, foot: 'avg' },
       { k: 'Mileage', l: 'Kms', t: 'range', num: true },
       { k: 'Cliente', l: 'Comprador', t: 'cat', search: true },
@@ -2176,24 +2247,49 @@
       optional: ['VIN', 'Ownership', 'CarGroup', 'Fuel', 'Fatura', 'AnoVenda', 'DataEntrada', 'DataSaida', 'DepFonte', 'CreditReceived'],
       headf: { Make: 'cat', Model: 'cat', Cliente: 'cat', DataVenda: 'range', VendaSemIVA: 'range', DepAcumulada: 'range', CustoReal: 'range', MesesFrota: 'range', HoldingCost: 'range' },
       breaks: [['AnoVenda', 'Por ano de venda'], ['Make', 'Por marca'], ['Fuel', 'Por combustível'], ['Ownership', 'Por contrato']],
-      breakNote: 'Viaturas e valor de venda SEM IVA. Clique para filtrar.',
       searchKeys: ['Plate', 'VIN', 'Model', 'Cliente', 'Fatura'], searchPh: 'Procurar Plate, Vin, Model, comprador ou fatura…',
       sortK: 'DataVenda', sortD: -1,
       extra: salesExtra,
-      onRender: (rows) => drawSalesCharts(rows),
+      onRender: (rows, api) => drawSalesCharts(rows, api),
       kpis: [
         { id: 'n', l: 'Viaturas vendidas', v: (rows, tot, f) => [f.nf.format(rows.length), rows.length === tot ? 'todas as vendas' : `de ${f.nf.format(tot)} vendidas`] },
-        { id: 'venda', l: 'Valor de venda SEM IVA', v: (rows, tot, f) => [f.eurC(vsum(rows, 'VendaSemIVA')), f.eur(vsum(rows, 'VendaSemIVA'))] },
-        { id: 'compra', l: 'Valor de compra SEM IVA', v: (rows, tot, f) => [f.eurC(vsum(rows, 'CompraSemIVA')), f.eur(vsum(rows, 'CompraSemIVA'))] },
-        { id: 'custo', l: 'Custo real SEM IVA', v: (rows, tot, f) => [f.eurC(vsum(rows, 'CustoReal')), `depreciação − dif. venda − compra (${f.eurC(vsum(rows, 'DifVendaCompra'))})`] },
-        { id: 'dep', l: 'Depreciação total SEM IVA', v: (rows, tot, f) => [f.eurC(vsum(rows, 'DepAcumulada')), f.eur(vsum(rows, 'DepAcumulada'))] },
-        { id: 'meses', l: 'Idade média em frota', v: (rows, tot, f) => { const m = mean(rows, 'MesesFrota'); const n = rows.filter((r) => r.MesesFrota != null).length; return [m == null ? '—' : `${f.nf1.format(m)} meses`, `${f.nf.format(n)} viaturas com registo na frota`]; } },
-        { id: 'hc', l: 'Holding cost mensal médio SEM IVA', v: (rows, tot, f) => { const m = mean(rows, 'HoldingCost'); return [m == null ? '—' : f.eur(m).replace(/,\d\d(?=\s?€)/, ''), 'por viatura e mês em frota']; } },
+        { id: 'venda', l: 'Valor de venda SEM IVA', col: 'VendaSemIVA', v: (rows, tot, f) => [f.eurC(vsum(rows, 'VendaSemIVA')), f.eur(vsum(rows, 'VendaSemIVA'))] },
+        { id: 'compra', l: 'Valor de compra SEM IVA', col: 'CompraSemIVA', v: (rows, tot, f) => [f.eurC(vsum(rows, 'CompraSemIVA')), f.eur(vsum(rows, 'CompraSemIVA'))] },
+        { id: 'custo', l: 'Custo real SEM IVA', col: 'CustoReal', v: (rows, tot, f) => [f.eurC(vsum(rows, 'CustoReal')), `depreciação − dif. venda − compra (${f.eurC(vsum(rows, 'DifVendaCompra'))})`] },
+        { id: 'dep', l: 'Depreciação total SEM IVA', col: 'DepAcumulada', v: (rows, tot, f) => [f.eurC(vsum(rows, 'DepAcumulada')), f.eur(vsum(rows, 'DepAcumulada'))] },
+        { id: 'meses', l: 'Idade média em frota', col: 'MesesFrota', agg: 'avg', v: (rows, tot, f) => { const m = mean(rows, 'MesesFrota'); const n = rows.filter((r) => r.MesesFrota != null).length; return [m == null ? '—' : `${f.nf1.format(m)} meses`, `${f.nf.format(n)} viaturas com registo na frota`]; } },
+        { id: 'hc', l: 'Holding cost mensal médio SEM IVA', col: 'HoldingCost', agg: 'avg', v: (rows, tot, f) => { const m = mean(rows, 'HoldingCost'); return [m == null ? '—' : f.eur(m).replace(/,\d\d(?=\s?€)/, ''), 'por viatura e mês em frota']; } },
       ],
     });
 
+    // Consignação: mesma lista interativa, com caixas que filtram pela validação
+    const cg = window.FTS.mount(document.getElementById('cg-root'), {
+      title: 'Consignação', sub: 'Valores SEM IVA. Clique numa caixa ou numa barra para filtrar; volte a clicar para retirar.',
+      cols: [
+        { k: 'Plate', l: 'Matrícula', t: 'text' }, { k: 'Make', l: 'Marca', t: 'cat' }, { k: 'Model', l: 'Modelo', t: 'cat', search: true },
+        { k: 'Locadora', l: 'Locadora', t: 'cat' }, { k: 'SituacaoWheelSys', l: 'Última situação no WheelSys', t: 'cat' }, { k: 'Localizacao', l: 'Localização', t: 'cat' },
+        { k: 'Km', l: 'Km', t: 'range', num: true, foot: 'avg' }, { k: 'PrecoSemIVA', l: 'Venda SEM IVA', t: 'range', num: true, eur: true, hl: true, foot: 'sum' }, { k: 'Validacao', l: 'Validação', t: 'cat' },
+      ],
+      optional: [], valueKey: 'PrecoSemIVA', idp: 'cg', block: false, csvName: 'consignacao',
+      colors: ['#00f2d7', '#3987e5', '#e0a537', '#d9614f'],
+      headf: { Make: 'cat', Model: 'cat', Locadora: 'cat', SituacaoWheelSys: 'cat', Localizacao: 'cat', Km: 'range', PrecoSemIVA: 'range', Validacao: 'cat' },
+      breaks: [['Locadora', 'Por locadora'], ['Localizacao', 'Por localização'], ['SituacaoWheelSys', 'Por última situação no WheelSys'], ['Make', 'Por marca']],
+      searchKeys: ['Plate', 'Make', 'Model', 'Locadora'], searchPh: 'Procurar matrícula, modelo ou locadora…',
+      kpis: [
+        { id: 'n', l: 'Viaturas', v: (rows, tot, f) => [f.nf.format(rows.length), rows.length === tot ? 'saídas do WheelSys sem fatura' : `de ${f.nf.format(tot)} saídas do WheelSys sem fatura`] },
+        { id: 'v', l: 'Valor de venda SEM IVA', col: 'PrecoSemIVA', v: (rows, tot, f) => [fEurFull(vsum(rows, 'PrecoSemIVA')), 'soma do ficheiro master'] },
+        { id: 'pv', l: 'Por validar', filter: (r) => /^Por validar/.test(r.Validacao || ''), v: (rows, tot, f) => [f.nf.format(rows.length), 'a aguardar o Financeiro'] },
+        { id: 'ev', l: 'Em processo de venda', filter: (r) => /venda/i.test(r.Validacao || ''), v: (rows, tot, f) => [f.nf.format(rows.length), 'confirmadas'] },
+        { id: 'cc', l: 'Consignação / congeladas', filter: (r) => /consigna|congelad/i.test(r.Validacao || ''), v: (rows, tot, f) => [f.nf.format(rows.length), 'confirmadas'] },
+      ],
+    });
+    fetch('data/consignacao.json', { cache: 'no-store' }).then((r) => r.json()).then((j) => {
+      cg.setRows(j.rows || []);
+      if ((j.buyBackExcluidas || []).length) document.getElementById('cg-bb').textContent = `Excluídas por serem Buy-back: ${j.buyBackExcluidas.join(', ')}.`;
+    }).catch(() => { document.getElementById('cg-bb').textContent = 'Não foi possível carregar a lista da consignação.'; });
+
     // SALES charts: best buyers, vehicle typology, season of the year, fleet age — all SEM IVA
-    function drawSalesCharts(rows) {
+    function drawSalesCharts(rows, api) {
       const nfI = new Intl.NumberFormat('pt-PT', { maximumFractionDigits: 0 });
       const nf1 = new Intl.NumberFormat('pt-PT', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
       const eC = (v) => new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR', notation: 'compact', maximumFractionDigits: 2 }).format(v);
@@ -2203,31 +2299,33 @@
       const hbarList = (body, items, color, fmtR) => {
         const max = Math.max(1, ...items.map((d) => d.v));
         body.replaceChildren(...items.map((d) => {
-          const row = mk('div', 'sales-bar'); row.title = d.tip || '';
+          const row = mk('button', 'sales-bar'); row.type = 'button'; row.title = d.tip || ''; row.setAttribute('aria-pressed', String(!!d.on)); row.addEventListener('click', d.go);
           const lab = mk('span', 't', d.k);
           const bar = mk('span', 'b'); const fill = mk('i'); fill.style.width = `${(d.v / max) * 100}%`; fill.style.background = color; bar.append(fill);
           row.append(lab, bar, mk('span', 'v', fmtR(d))); return row;
         }));
         if (!items.length) body.append(mk('p', 'fx-note', 'Sem vendas com estes filtros.'));
       };
-      const group = (key) => { const m = new Map(); rows.forEach((r) => { const k = (r[key] == null || r[key] === '') ? 'Sem registo' : String(r[key]); const o = m.get(k) || { n: 0, v: 0, age: 0, na: 0 }; o.n++; o.v += Number(r.VendaSemIVA) || 0; if (r.MesesFrota != null) { o.age += Number(r.MesesFrota); o.na++; } m.set(k, o); }); return [...m].map(([k, o]) => ({ k, ...o })); };
+      const group = (key) => { const m = new Map(); api.rowsFor(key).forEach((r) => { const k = (r[key] == null || r[key] === '') ? 'Sem registo' : String(r[key]); const o = m.get(k) || { n: 0, v: 0, age: 0, na: 0 }; o.n++; o.v += Number(r.VendaSemIVA) || 0; if (r.MesesFrota != null) { o.age += Number(r.MesesFrota); o.na++; } m.set(k, o); }); return [...m].map(([k, o]) => { const v = k === 'Sem registo' ? '(vazio)' : k; return { k, ...o, on: api.isSel(key, v), go: () => api.toggle(key, v) }; }); };
       salesExtra.replaceChildren();
       const sec = mk('div', 'sales-grid');
       // 1. Best buyers
-      const [c1, b1] = card('sales-compradores', 'Melhores compradores', 'Top 10 por valor de venda SEM IVA (viaturas · valor).');
+      const [c1, b1] = card('sales-compradores', 'Melhores compradores', 'Top 10 por valor de venda SEM IVA (viaturas · valor). Clique para filtrar.');
       hbarList(b1, group('Cliente').sort((a, b) => b.v - a.v).slice(0, 10).map((d) => ({ ...d, tip: `${d.k}: ${nfI.format(d.n)} viaturas · ${e0(d.v)} SEM IVA` })), '#00f2d7', (d) => `${nfI.format(d.n)} · ${eC(d.v)}`);
       // 2. Typology
-      const [c2, b2] = card('sales-tipologia', 'Tipologia de viaturas', 'Por car group (WheelSys): viaturas e valor de venda SEM IVA; top 12.');
+      const [c2, b2] = card('sales-tipologia', 'Tipologia de viaturas', 'Por car group (WheelSys): viaturas e valor de venda SEM IVA; top 12. Clique para filtrar.');
       hbarList(b2, group('CarGroup').sort((a, b) => b.n - a.n).slice(0, 12).map((d) => ({ ...d, val: d.v, v: d.n, tip: `${d.k}: ${nfI.format(d.n)} viaturas · ${e0(d.v)} SEM IVA` })), '#3987e5', (d) => `${nfI.format(d.n)} · ${eC(d.val)}`);
       // 3. Season of the year (month of sale, stacked by year)
-      const [c3, b3] = card('sales-epoca', 'Época do ano', 'Viaturas vendidas por mês do ano, por ano de venda.');
+      const [c3, b3] = card('sales-epoca', 'Época do ano', 'Viaturas vendidas por mês do ano, por ano de venda. Clique num mês para filtrar.');
       const MES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
-      const years = [...new Set(rows.map((r) => String(r.DataVenda || '').slice(0, 4)).filter(Boolean))].sort();
+      const rowsM = api.rowsFor('mesVenda'), rowsI = api.rowsFor('idade'); // cada gráfico mostra todas as suas barras, mesmo com uma escolhida
+      const mesOf = (r) => Number(String(r.DataVenda || '').slice(5, 7)) - 1;
+      const years = [...new Set(rowsM.map((r) => String(r.DataVenda || '').slice(0, 4)).filter(Boolean))].sort();
       const YC = ['#5b7891', '#3987e5', '#00f2d7', '#e0a537', '#d9614f'];
       const ycol = (y) => YC[(years.length - 1 - years.indexOf(y)) >= 0 ? Math.max(0, YC.length - 1 - (years.length - 1 - years.indexOf(y)) - 2) : 0];
       const colOfY = {}; years.forEach((y, i) => { colOfY[y] = ['#5b7891', '#3987e5', '#00f2d7', '#e0a537'][Math.max(0, 4 - years.length + i)] || '#00f2d7'; });
       const cnt = MES.map((m, i) => { const o = { m, tot: 0, v: 0 }; years.forEach((y) => { o[y] = 0; }); return o; });
-      rows.forEach((r) => { const d = String(r.DataVenda || ''); if (d.length < 7) return; const i = Number(d.slice(5, 7)) - 1; const y = d.slice(0, 4); if (i < 0 || i > 11) return; cnt[i][y]++; cnt[i].tot++; cnt[i].v += Number(r.VendaSemIVA) || 0; });
+      rowsM.forEach((r) => { const d = String(r.DataVenda || ''); if (d.length < 7) return; const i = Number(d.slice(5, 7)) - 1; const y = d.slice(0, 4); if (i < 0 || i > 11) return; cnt[i][y]++; cnt[i].tot++; cnt[i].v += Number(r.VendaSemIVA) || 0; });
       const leg = mk('div', 'fx-legend'); years.forEach((y) => { const s = mk('span'); const i = mk('i'); i.style.background = colOfY[y]; s.append(i, y); leg.append(s); }); b3.append(leg);
       const W = Math.max(280, (salesExtra.clientWidth || 900) / (salesExtra.clientWidth > 900 ? 2 : 1) - 60), H = 200, ml = 30, mb = 22, mt = 8;
       const svg = d3.create('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
@@ -2236,12 +2334,14 @@
       const y = d3.scaleLinear([0, ymax], [H - mb, mt]).nice();
       y.ticks(4).forEach((tk) => { svg.append('line').attr('x1', ml).attr('x2', W - 6).attr('y1', y(tk)).attr('y2', y(tk)).attr('stroke', 'var(--cds-chart-grid)'); svg.append('text').attr('x', ml - 6).attr('y', y(tk)).attr('dy', '0.32em').attr('text-anchor', 'end').attr('class', 'ax').text(nfI.format(tk)); });
       const tip = mk('div', 'fx-tip'); tip.hidden = true; b3.style.position = 'relative';
-      cnt.forEach((d) => {
-        let acc = 0;
-        years.forEach((yy) => { if (!d[yy]) return; svg.append('rect').attr('x', x(d.m)).attr('width', x.bandwidth()).attr('y', y(acc + d[yy])).attr('height', y(acc) - y(acc + d[yy])).attr('fill', colOfY[yy]); acc += d[yy]; });
+      const anyM = MES.some((mm) => api.isPred('mesVenda', mm));
+      cnt.forEach((d, mi) => {
+        let acc = 0; const off = anyM && !api.isPred('mesVenda', d.m);
+        years.forEach((yy) => { if (!d[yy]) return; svg.append('rect').attr('opacity', off ? 0.3 : 1).attr('x', x(d.m)).attr('width', x.bandwidth()).attr('y', y(acc + d[yy])).attr('height', y(acc) - y(acc + d[yy])).attr('fill', colOfY[yy]); acc += d[yy]; });
         svg.append('text').attr('x', x(d.m) + x.bandwidth() / 2).attr('y', H - 6).attr('text-anchor', 'middle').attr('class', 'ax').text(d.m);
         if (d.tot) svg.append('text').attr('x', x(d.m) + x.bandwidth() / 2).attr('y', y(d.tot) - 3).attr('text-anchor', 'middle').attr('class', 'ax strong').text(nfI.format(d.tot));
-        svg.append('rect').attr('x', x(d.m)).attr('width', x.bandwidth()).attr('y', mt).attr('height', H - mb - mt).attr('fill', 'transparent')
+        svg.append('rect').attr('x', x(d.m)).attr('width', x.bandwidth()).attr('y', mt).attr('height', H - mt).attr('fill', 'transparent').style('cursor', 'pointer')
+          .on('click', () => api.togglePred('mesVenda', d.m, `Mês de venda: ${d.m}`, (r) => mesOf(r) === mi))
           .on('mousemove', (ev) => { tip.replaceChildren(mk('div', 'h', d.m), ...years.filter((yy) => d[yy]).map((yy) => mk('div', null, `${yy}: ${nfI.format(d[yy])} viaturas`)), mk('div', null, `Total: ${nfI.format(d.tot)} · ${e0(d.v)} SEM IVA`)); tip.hidden = false; const r = b3.getBoundingClientRect(); tip.style.left = `${Math.min(ev.clientX - r.left + 10, r.width - 180)}px`; tip.style.top = `${ev.clientY - r.top + 10}px`; })
           .on('mouseleave', () => { tip.hidden = true; });
       });
@@ -2249,10 +2349,10 @@
       // 4. Fleet age
       const ages = rows.map((r) => r.MesesFrota).filter((v) => v != null && v !== '').map(Number);
       const avg = ages.length ? ages.reduce((a, b) => a + b, 0) / ages.length : null;
-      const [c4, b4] = card('sales-idade', 'Idade média da frota vendida', avg == null ? 'Sem registo de entrada/saída de frota para estas viaturas.' : `Média de ${nf1.format(avg)} meses em frota (${nfI.format(ages.length)} viaturas com registo). Distribuição por meses em frota.`);
+      const [c4, b4] = card('sales-idade', 'Idade média da frota vendida', avg == null ? 'Sem registo de entrada/saída de frota para estas viaturas.' : `Média de ${nf1.format(avg)} meses em frota (${nfI.format(ages.length)} viaturas com registo). Distribuição por meses em frota. Clique para filtrar.`);
       const BK = [[0, 3, '0–3 meses'], [3, 6, '3–6 meses'], [6, 9, '6–9 meses'], [9, 12, '9–12 meses'], [12, 18, '12–18 meses'], [18, 24, '18–24 meses'], [24, 1e9, 'Mais de 24 meses']];
       const byYear = years.map((yy) => { const a = rows.filter((r) => String(r.DataVenda || '').startsWith(yy) && r.MesesFrota != null).map((r) => Number(r.MesesFrota)); return a.length ? `${yy}: ${nf1.format(a.reduce((p, q) => p + q, 0) / a.length)} meses` : null; }).filter(Boolean);
-      hbarList(b4, BK.map(([lo, hi, k]) => { const sel = rows.filter((r) => r.MesesFrota != null && Number(r.MesesFrota) >= lo && Number(r.MesesFrota) < hi); return { k, n: sel.length, v: sel.length, val: sel.reduce((a, r) => a + (Number(r.VendaSemIVA) || 0), 0), tip: `${k}: ${nfI.format(sel.length)} viaturas · ${e0(sel.reduce((a, r) => a + (Number(r.VendaSemIVA) || 0), 0))} SEM IVA` }; }), '#e0a537', (d) => `${nfI.format(d.n)} · ${eC(d.val)}`);
+      hbarList(b4, BK.map(([lo, hi, k]) => { const inB = (r) => r.MesesFrota != null && Number(r.MesesFrota) >= lo && Number(r.MesesFrota) < hi; const sel = rowsI.filter(inB); return { k, on: api.isPred('idade', k), go: () => api.togglePred('idade', k, `Idade em frota: ${k}`, inB), n: sel.length, v: sel.length, val: sel.reduce((a, r) => a + (Number(r.VendaSemIVA) || 0), 0), tip: `${k}: ${nfI.format(sel.length)} viaturas · ${e0(sel.reduce((a, r) => a + (Number(r.VendaSemIVA) || 0), 0))} SEM IVA` }; }), '#e0a537', (d) => `${nfI.format(d.n)} · ${eC(d.val)}`);
       if (byYear.length) b4.append(mk('p', 'fx-note', `Idade média por ano de venda: ${byYear.join(' · ')}.`));
       sec.append(c1, c2, c3, c4);
       salesExtra.append(sec);
